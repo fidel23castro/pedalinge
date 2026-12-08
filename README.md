@@ -1,4 +1,4 @@
-# Pedalinge v0.7 (08.12.2026)
+# Pedal Pals v0.8 (08.12.2026)
 
 Monster ausbrüten und trainieren mit gefahrenen Fahrrad-Kilometern. Installierbare Web-App (PWA): GPS-Fahrten, läuft offline, Spielstand bleibt auf dem Gerät.
 

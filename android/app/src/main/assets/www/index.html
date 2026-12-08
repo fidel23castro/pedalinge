@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedalinge v0.7 – 2026-12-08 – Spiel-Oberfläche für Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.8 – 2026-12-08 – neuer Name (vorher Pedalinge) · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pedalinge">
+<meta name="apple-mobile-web-app-title" content="Pedal Pals">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Pedalinge</title>
+<title>Pedal Pals</title>
 <meta name="claude:search" content="Ein Sammel- und Kampfspiel im Stil klassischer Monster-Trainer-Spiele, angetrieben von gefahrenen Fahrrad-Kilometern. Man wählt ein Startei, brütet es mit Kilometern aus, trainiert die geschlüpften Monster, lernt Attacken und tritt in Arenen um Orden an. Bunte, runde Kreaturen auf einer Hügellandschaft, rundenbasierte Kämpfe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@ details.card summary{cursor:pointer;min-height:32px;list-style-position:inside}
 <header class="hd">
   <div class="wrap">
     <div>
-      <div class="brand">Pedalinge · v0.7</div>
+      <div class="brand">Pedal Pals · v0.8</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -424,7 +424,7 @@ function vRide(){
  <div class="row" style="margin-top:10px"><span class="mute">Testmodus:</span>${[8,12,18,25].map(k=>`<button class="ghost" data-a="test" data-v="${k}">+${k} km</button>`).join('')}</div></details></section>
  <section class="sec"><h2>Eier finden</h2><div class="card"><div class="att"><span>Ab 5 km</span><b>Chance auf ein Ei (5 km ≈ 35 %, 8 km ≈ 57 %, 12 km ≈ 86 %)</b></div><div class="att"><span>Ab 8 km</span><b>Seltene Eier möglich</b></div><div class="att"><span>Ab 15 km</span><b>Legendäre Eier möglich</b></div><div class="att"><span>Ab 20 km / 35 km</span><b>+1 / +2 Eier sicher</b></div><div class="att" style="border:0"><span>Nest</span><b>Platz für 6 Eier</b></div></div></section>
  <section class="sec"><h2>Bisherige Fahrten</h2>${S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.g?' <span class="chip" style="--tc:#3f9a4a">GPS</span>':''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt eingetragen.</div>`}</section>
- <section class="sec"><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button><p class="note">Pedalinge v0.7 · 08.12.2026${NAT?' · Android':''}</p></section>`;
+ <section class="sec"><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button><p class="note">Pedal Pals v0.8 · 08.12.2026${NAT?' · Android':''}</p></section>`;
 }
 
 function render(){

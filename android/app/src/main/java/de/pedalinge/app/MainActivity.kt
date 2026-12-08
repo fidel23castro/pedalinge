@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
         prefs.edit().putBoolean("askedBattery", true).apply()
         AlertDialog.Builder(this)
             .setTitle("Akku-Optimierung")
-            .setMessage("Damit die Fahrt auch bei ausgeschaltetem Bildschirm sicher weiter aufgezeichnet wird, nimm Pedalinge bitte von der Akku-Optimierung aus.")
+            .setMessage("Damit die Fahrt auch bei ausgeschaltetem Bildschirm sicher weiter aufgezeichnet wird, nimm Pedal Pals bitte von der Akku-Optimierung aus.")
             .setPositiveButton("Einstellen") { _, _ ->
                 runCatching {
                     @SuppressLint("BatteryLife")

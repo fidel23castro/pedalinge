@@ -1,4 +1,4 @@
-# Pedalinge – Android-App v0.7 (08.12.2026)
+# Pedal Pals – Android-App v0.8 (08.12.2026)
 
 Die App lädt das Spiel von https://fidel23castro.github.io/pedalinge/ (Updates ohne neue APK). Ohne Netz und ohne gespeicherte Online-Version zeigt sie die eingebaute Fassung.
 
