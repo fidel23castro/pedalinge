@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedal Pals v0.14 – 2026-12-08 – eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.15 – 2026-12-08 – Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -63,7 +63,7 @@ details.card summary{cursor:pointer;min-height:32px;list-style-position:inside}
 <header class="hd">
   <div class="wrap">
     <div>
-      <div class="brand">Pedal Pals · v0.14</div>
+      <div class="brand">Pedal Pals · v0.15</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -114,6 +114,11 @@ input[type=number]{font:inherit;font-size:22px;font-weight:800;width:9ch;min-hei
 .faint{animation:fa .8s forwards}@keyframes fa{to{transform:translateY(40px) scale(.8);opacity:0}}
 .glow svg,.glow img{filter:drop-shadow(0 0 14px #7dff9a)}
 .mi{object-fit:contain;display:inline-block;vertical-align:bottom}.sil{filter:brightness(0);opacity:.22}
+.mi.evo{filter:saturate(1.25) drop-shadow(0 0 3px #ffd23f) drop-shadow(0 0 9px rgba(255,190,40,.55));transform:scale(1.1)}.mi.evo.sil{filter:brightness(0);opacity:.22}
+.evobox{position:relative;width:170px;height:170px}.evobox img{position:absolute;inset:0}.evobox .o{animation:evOut 2.2s forwards}.evobox .n{opacity:0;animation:evIn 2.2s forwards}
+@keyframes evOut{0%,20%{filter:brightness(1)}35%,45%,55%{filter:brightness(4)}40%,50%{filter:brightness(1.5)}70%{opacity:1;filter:brightness(6)}100%{opacity:0;filter:brightness(6)}}
+@keyframes evIn{0%,60%{opacity:0;transform:scale(.6)}80%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1.1)}}
+.evotag{display:inline-block;background:linear-gradient(#ffe48a,#ffc93c);color:#6b3a00;font-weight:800;font-size:12px;padding:1px 8px;border-radius:99px;border:1.5px solid #e39500}
 .av{border-radius:50%;background:var(--card);border:3px solid var(--card);box-shadow:0 2px 6px rgba(0,0,0,.2);object-fit:cover}
 .strip{height:96px;border-radius:14px;background:center/cover;position:relative;margin:-2px -2px 4px}.strip .av{position:absolute;right:10px;bottom:8px}
 .arena .plat{opacity:.35}
@@ -241,6 +246,13 @@ const SP={
  leuchti:{n:'Leuchti',t:'blitz',c:'#ff6b5b',c2:'#ffd23f',f:'spark',b:[42,16,10,13],r:3}
 };
 const STARTERS=['funkel','pfuetz','moos'];
+/* Entwicklungen: [neue Art, ab Level, Name] – entwickelte Formen sind ca. 30 % stärker */
+const EVO={funkel:['funkoltra',12,'Funkoltra'],pfuetz:['prielwal',12,'Prielwal'],moos:['moosmammut',12,'Moosmammut'],
+ schlicki:['schlickoloss',12,'Schlickoloss'],knospi:['bluetana',12,'Blütana'],boee:['orkanino',12,'Orkanino'],kiesel:['findling',12,'Findling'],
+ zappi:['zappelzorn',16,'Zappelzorn'],moewli:['moewenkapitaen',16,'Möwenkapitän']};
+for(const [f,[t,lv,n]] of Object.entries(EVO))SP[t]={...SP[f],n,b:SP[f].b.map(x=>Math.round(x*1.3)),base:f};
+const evolveTo=(sp,lv)=>{while(EVO[sp]&&lv>=EVO[sp][1])sp=EVO[sp][0];return sp};
+const canEvo=m=>!!(EVO[m.sp]&&m.lv>=EVO[m.sp][1]);
 const EGGNEED=[3,6,10,16];
 
 const ATT={
@@ -281,7 +293,8 @@ const team=()=>{const t=S.team.map(findM).filter(Boolean);return t.length?t:S.mo
 
 /* Grafik */
 function mon(id,sz=96,sil=false,cls=''){
- if(window.IMG&&IMG.m[id])return `<img class="mi ${cls}${sil?' sil':''}" src="${IMG.m[id]}" width="${sz}" height="${sz}" alt="" draggable="false">`;
+ const src=window.IMG&&(IMG.m[id]||(SP[id].base&&IMG.m[SP[id].base]));
+ if(src)return `<img class="mi ${cls}${SP[id].base&&!IMG.m[id]?' evo':''}${sil?' sil':''}" src="${src}" width="${sz}" height="${sz}" alt="" draggable="false">`;
  const s=SP[id],c=sil?'#7d879c':s.c,d=sil?'#7d879c':s.c2,o=sil?' opacity=".35"':'';
  let back='',front='';
  if(s.f==='spark')back=`<path d="M40 46 30 12 43 24 39 4 54 40Z" fill="${d}"/><path d="M80 46 90 12 77 24 81 4 66 40Z" fill="${d}"/>`;
@@ -322,7 +335,7 @@ function rollEggs(km){
  if(km>=35)out.push(1);
  return out.slice(0,Math.max(0,6-S.eggs.length)).map(()=>{
   const x=Math.random();const r=km>=15&&x<.12?3:km>=8&&x<.4?2:1;
-  const pool=Object.keys(SP).filter(k=>SP[k].r===r);
+  const pool=Object.keys(SP).filter(k=>SP[k].r===r&&!SP[k].base);
   const sp=pool[Math.floor(Math.random()*pool.length)];
   const e={id:S.nid++,sp,need:EGGNEED[r],prog:0,r};S.eggs.push(e);return e});
 }
@@ -344,12 +357,12 @@ function startBattle(ai){
   if(S.km<.5){toast('Übungskampf kostet 0,5 km');return}
   S.km=r1(S.km-.5);
   const avg=Math.round(t.reduce((a,m)=>a+m.lv,0)/t.length);
-  const ks=Object.keys(SP);const n=1+Math.floor(Math.random()*Math.min(3,t.length));
-  foes=Array.from({length:n},()=>{const sp=ks[Math.floor(Math.random()*ks.length)],lv=Math.max(1,avg-1+Math.floor(Math.random()*3)-(n>1?1:0));return mkB(sp,lv,{hp:0,atk:0,def:0},enemyAtt(sp,lv))});
+  const ks=Object.keys(SP).filter(k=>!SP[k].base);const n=1+Math.floor(Math.random()*Math.min(3,t.length));
+  foes=Array.from({length:n},()=>{let sp=ks[Math.floor(Math.random()*ks.length)];const lv=Math.max(1,avg-1+Math.floor(Math.random()*3)-(n>1?1:0));sp=evolveTo(sp,lv);return mkB(sp,lv,{hp:0,atk:0,def:0},enemyAtt(sp,lv))});
   name='Radler Tom';title='Übungskampf';var bg=3,ti=5;
  }else{
   const a=AR[ai];name=a.tr;title=a.n;var bg=a.a,ti=a.ti;
-  foes=a.team.map(([sp,lv])=>{const q=Math.floor(lv/5);return mkB(sp,lv,{hp:q,atk:q,def:q},enemyAtt(sp,lv))});
+  foes=a.team.map(([s0,lv])=>{const sp=evolveTo(s0,lv),q=Math.floor(lv/5);return mkB(sp,lv,{hp:q,atk:q,def:q},enemyAtt(sp,lv))});
  }
  const me0=t.map(m=>mkB(m.sp,m.lv,m.bo,m.active.slice(),m));
  ui.B={ai,bg,ti,name,title,foes,me:me0,fi:0,mi:0,over:0,busy:0,skip:0,lines:[`${name} fordert dich heraus!`,`${name} schickt ${SP[foes[0].sp].n} (Lv ${foes[0].lv}).`],d:{mi:0,fi:0,mh:me0[0].hp,fh:foes[0].hp}};
@@ -383,7 +396,7 @@ function win(ev){
  const B=ui.B;B.over=1;
  const sum=B.foes.reduce((a,f)=>a+f.lv,0),xp=Math.round(sum*(B.ai==='p'?8:14));
  ev.push(snap(B,{t:`Gewonnen! Jedes Team-Monster bekommt ${xp} EP.`}));
- B.me.forEach(b=>{const up=addXp(b.ref,xp);if(up)ev.push(snap(B,{t:`${SP[b.sp].n} erreicht Lv ${b.ref.lv}! (+${up} FP)`}))});
+ B.me.forEach(b=>{const up=addXp(b.ref,xp);if(up)ev.push(snap(B,{t:`${SP[b.sp].n} erreicht Lv ${b.ref.lv}! (+${up} FP)`}));if(up&&canEvo(b.ref))ev.push(snap(B,{t:`✨ ${SP[b.sp].n} kann sich jetzt entwickeln!`}))});
  if(B.ai!=='p'&&+B.ai===S.badges){S.badges++;B.badge=AR[B.ai];ev.push(snap(B,{t:`Du erhältst den ${B.badge.b}!`}))}
  save();
 }
@@ -408,14 +421,14 @@ function vNest(){
 function vMon(){
  if(!S.mons.length)return `<section class="sec"><h2>Monster</h2><div class="empty">Noch niemand geschlüpft. Dein erstes Ei wartet im Nest.</div></section>${vDex()}`;
  if(ui.sel){const m=findM(ui.sel);if(m)return vDetail(m);ui.sel=null}
- return `<section class="sec"><h2>Deine Monster</h2><p class="lead">Stern = im Kampf-Team (max. 3). Tippe ein Monster zum Trainieren.</p><div class="grid mlist">${S.mons.map(m=>`<div class="card">${mon(m.sp,72)}<div><h3>${SP[m.sp].n}</h3><div class="row">${chip(SP[m.sp].t)}<span class="mute">Lv ${m.lv}${m.pts?` · ${m.pts} FP frei`:''}</span></div><div class="bar" style="margin:6px 0"><i style="width:${m.xp/xpNeed(m.lv)*100}%"></i></div><button class="ghost" data-a="sel" data-v="${m.id}">Trainieren</button></div><button class="star ${S.team.includes(m.id)?'on':''}" data-a="team" data-v="${m.id}" aria-label="Ins Team">★</button></div>`).join('')}</div></section>${vDex()}`;
+ return `<section class="sec"><h2>Deine Monster</h2><p class="lead">Stern = im Kampf-Team (max. 3). Tippe ein Monster zum Trainieren.</p><div class="grid mlist">${S.mons.map(m=>`<div class="card">${mon(m.sp,72)}<div><h3>${SP[m.sp].n}${canEvo(m)?' <span class="evotag">✨ Entwicklung!</span>':''}</h3><div class="row">${chip(SP[m.sp].t)}<span class="mute">Lv ${m.lv}${m.pts?` · ${m.pts} FP frei`:''}</span></div><div class="bar" style="margin:6px 0"><i style="width:${m.xp/xpNeed(m.lv)*100}%"></i></div><button class="ghost" data-a="sel" data-v="${m.id}">Trainieren</button></div><button class="star ${S.team.includes(m.id)?'on':''}" data-a="team" data-v="${m.id}" aria-label="Ins Team">★</button></div>`).join('')}</div></section>${vDex()}`;
 }
 function vDex(){return `<section class="sec"><h2>Sammlung · ${S.seen.length}/${Object.keys(SP).length}</h2><div class="dex">${Object.keys(SP).map(k=>{const s=S.seen.includes(k);return `<div>${mon(k,64,!s)}<br>${s?SP[k].n:'???'}</div>`}).join('')}</div></section>`}
 function vDetail(m){
  const s=SP[m.sp],st=stat(m.sp,m.lv,m.bo),need=xpNeed(m.lv);
  const sr=(lab,v,k)=>`<div class="stat"><span>${lab}</span><div class="bar"><i style="width:${Math.min(100,v/ (k==='hp'?160:60)*100)}%"></i></div><b>${v}</b>${k?`<button data-a="stat" data-v="${k}" ${m.pts<1?'disabled':''} aria-label="${lab} erhöhen">+</button>`:'<span></span>'}</div>`;
  return `<section class="sec"><button class="ghost" data-a="back">← Zurück</button>
- <div class="card" style="margin-top:12px"><div class="row" style="align-items:center">${mon(m.sp,120,false,'')}<div style="flex:1"><h2 style="font-size:34px">${s.n}</h2><div class="row">${chip(s.t)}<b>Lv ${m.lv}</b><span class="mute">${m.pts} Fähigkeitspunkte</span></div><div class="bar" style="margin:8px 0 2px"><i style="width:${m.xp/need*100}%"></i></div><div class="mute">${m.xp} / ${need} EP</div></div></div>
+ <div class="card" style="margin-top:12px"><div class="row" style="align-items:center">${mon(m.sp,120,false,'')}<div style="flex:1"><h2 style="font-size:34px">${s.n}</h2><div class="row">${chip(s.t)}<b>Lv ${m.lv}</b><span class="mute">${m.pts} Fähigkeitspunkte</span></div><div class="bar" style="margin:8px 0 2px"><i style="width:${m.xp/need*100}%"></i></div><div class="mute">${m.xp} / ${need} EP</div>${EVO[m.sp]?(canEvo(m)?`<button data-a="evolve" data-v="${m.id}" style="margin-top:8px">✨ Entwickeln zu ${S.seen.includes(EVO[m.sp][0])?SP[EVO[m.sp][0]].n:'???'}</button>`:`<div class="note">Entwickelt sich ab Lv ${EVO[m.sp][1]}</div>`):(SP[m.sp].base?`<div class="note">Endform · entwickelt aus ${SP[SP[m.sp].base].n}</div>`:'')}</div></div>
  ${sr('KP',st.hp,'hp')}${sr('Angriff',st.atk,'atk')}${sr('Verteidigung',st.def,'def')}${sr('Tempo',st.spd,'')}
  <p class="note">Ein Fähigkeitspunkt gibt +6 KP oder +2 Angriff oder +2 Verteidigung. Pro Level gibt es einen Punkt.</p></div></section>
  <section class="sec"><h2>Training</h2><p class="lead">Kilometer werden zu Erfahrung: 1 km = 15 EP.</p><div class="row"><button data-a="train" data-v="1" ${S.km<1?'disabled':''}>1 km · +15 EP</button><button data-a="train" data-v="5" ${S.km<5?'disabled':''}>5 km · +75 EP</button><button class="ghost" data-a="buysp" ${S.km<2?'disabled':''}>${ic('star')}Fähigkeitspunkt kaufen · 2 km</button></div></section>
@@ -430,7 +443,7 @@ function vArena(){
  return `<section class="sec"><h2>Orden</h2><div class="badges">${AR.map((a,i)=>`<div>${badge(a,i<S.badges)}<br>${a.b}</div>`).join('')}</div></section>
  <section class="sec"><h2>Dein Team</h2>${t.length?`<div class="row">${t.map(m=>`<div class="card c" style="padding:8px 12px">${mon(m.sp,56)}<b>${SP[m.sp].n}</b><span class="mute">Lv ${m.lv}</span></div>`).join('')}</div><p class="note">Team im Tab „Monster“ per Stern wählen.</p>`:`<div class="empty">Noch kein Monster. Erst ein Ei ausbrüten.</div>`}</section>
  <section class="sec"><h2>Übungskampf</h2><div class="card">${window.IMG?`<div class="strip" style="background-image:url(${IMG.a[3]})"><img class="av" src="${IMG.t[5]}" width="56" height="56" alt=""></div>`:''}<p style="margin:0">Ein zufälliger Radler auf deinem Niveau. Bringt Erfahrung.</p><div class="row"><button data-a="fight" data-v="p" ${!t.length||S.km<.5?'disabled':''}>${ic('swords')}Kämpfen · 0,5 km</button></div></div></section>
- <section class="sec"><h2>Arenen</h2><div class="grid">${AR.map((a,i)=>{const lock=i>S.badges,done=i<S.badges;return `<div class="card">${window.IMG?`<div class="strip" style="background-image:url(${IMG.a[a.a]})${lock?';filter:grayscale(.8) brightness(.8)':''}"><img class="av" src="${IMG.t[a.ti]}" width="56" height="56" alt=""></div>`:''}<div class="row">${badge(a,done,44)}<div><h3>${a.n}</h3><div class="mute">${a.tr}</div></div></div><div class="row">${a.team.map(([sp,lv])=>`<span title="${lock?'?':SP[sp].n}">${mon(sp,44,lock)}</span><span class="mute">Lv ${lv}</span>`).join('')}</div>${lock?`<span class="mute">${window.ICO?`<img class="ico" src="${ICO.lock}" alt="">`:''}Erst ${AR[i-1].b} holen</span>`:`<button data-a="fight" data-v="${i}" ${!t.length?'disabled':''}>${ic('swords')}${done?'Revanche':'Herausfordern'}</button>`}</div>`}).join('')}</div></section>`;
+ <section class="sec"><h2>Arenen</h2><div class="grid">${AR.map((a,i)=>{const lock=i>S.badges,done=i<S.badges;return `<div class="card">${window.IMG?`<div class="strip" style="background-image:url(${IMG.a[a.a]})${lock?';filter:grayscale(.8) brightness(.8)':''}"><img class="av" src="${IMG.t[a.ti]}" width="56" height="56" alt=""></div>`:''}<div class="row">${badge(a,done,44)}<div><h3>${a.n}</h3><div class="mute">${a.tr}</div></div></div><div class="row">${a.team.map(([s0,lv])=>{const sp=evolveTo(s0,lv);return `<span title="${lock?'?':SP[sp].n}">${mon(sp,44,lock)}</span><span class="mute">Lv ${lv}</span>`}).join('')}</div>${lock?`<span class="mute">${window.ICO?`<img class="ico" src="${ICO.lock}" alt="">`:''}Erst ${AR[i-1].b} holen</span>`:`<button data-a="fight" data-v="${i}" ${!t.length?'disabled':''}>${ic('swords')}${done?'Revanche':'Herausfordern'}</button>`}</div>`}).join('')}</div></section>`;
 }
 function hpb(b,hp,prev,cls){const p=hp/b.st.hp*100,q=prev/b.st.hp*100;return `<div class="hpb ${cls}"><div class="row" style="justify-content:space-between"><b>${SP[b.sp].n}</b><span class="mute">Lv ${b.lv}</span></div><div class="bar"><i class="${p<25?'cr':p<50?'lo':''}" style="width:${q}%" data-to="${p}"></i></div><div class="mute">${hp} / ${b.st.hp} KP</div></div>`}
 function vBattle(){
@@ -504,7 +517,7 @@ function vRide(){
  <div class="row" style="margin-top:10px"><span class="mute">Testmodus:</span>${[8,12,18,25].map(k=>`<button class="ghost" data-a="test" data-v="${k}">+${k} km</button>`).join('')}</div></details></section>
  <section class="sec"><h2>Eier finden</h2><div class="card"><div class="att"><span>Ab 5 km</span><b>Chance auf ein Ei (5 km ≈ 35 %, 8 km ≈ 57 %, 12 km ≈ 86 %)</b></div><div class="att"><span>Ab 8 km</span><b>Seltene Eier möglich</b></div><div class="att"><span>Ab 15 km</span><b>Legendäre Eier möglich</b></div><div class="att"><span>Ab 20 km / 35 km</span><b>+1 / +2 Eier sicher</b></div><div class="att" style="border:0"><span>Nest</span><b>Platz für 6 Eier</b></div></div></section>
  <section class="sec"><h2>Bisherige Fahrten</h2>${S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.g?' <span class="chip" style="--tc:#3f9a4a">GPS</span>':''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt eingetragen.</div>`}</section>
- <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.14 · 08.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
+ <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.15 · 08.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
 }
 
 /* Lade-Bildschirm und Einführung für neue Spieler */
@@ -513,7 +526,7 @@ const INTRO=[
  {t:'Willkommen bei Pedal Pals!',p:'Hier sind deine Fahrrad-Kilometer die Währung. Jede Tour macht deine kleinen Monster stärker.',img:()=>['pfuetz','moos','funkel'].map(k=>mon(k,92)).join('')},
  {t:'Losfahren',p:'Starte im Tab „Fahrt“ die GPS-Aufzeichnung. Am Ende der Tour landen alle Kilometer auf deinem Guthaben.',img:()=>ic('bike','big')},
  {t:'Eier finden & ausbrüten',p:'Ab 5 km liegen manchmal Eier am Wegrand. Steck Kilometer hinein: Die Schale bekommt Risse, bis dein Pal schlüpft.',img:()=>egg({sp:'pfuetz',prog:3,need:5},112)},
- {t:'Trainieren',p:'Kilometer werden zu Erfahrung. Jedes Level bringt einen Fähigkeitspunkt für stärkere Werte und neue Attacken.',img:()=>mon('deichbaer',130)},
+ {t:'Trainieren',p:'Kilometer werden zu Erfahrung. Jedes Level bringt einen Fähigkeitspunkt. Ab Level 12 entwickeln sich deine Pals in stärkere Formen.',img:()=>mon('deichbaer',130)},
  {t:'Arenen & Orden',p:'Stell ein Team aus bis zu 3 Pals zusammen, fordere die Arena-Trainer heraus und hol dir alle 5 Orden.',img:()=>AR.slice(0,3).map(a=>badge(a,1,72)).join('')},
  {t:'Los geht’s!',p:'Such dir jetzt deinen ersten Begleiter aus. Tipp: Wasser schlägt Stein, Pflanze schlägt Wasser, Blitz schlägt Wasser und Wind.',img:()=>['funkel','pfuetz','moos'].map(k=>egg({sp:k,prog:0,need:1},76)).join('')}
 ];
@@ -553,7 +566,8 @@ document.addEventListener('click',e=>{
  else if(a==='sel'){ui.sel=+v;window.scrollTo(0,0)}
  else if(a==='back')ui.sel=null;
  else if(a==='team'){const id=+v;if(S.team.includes(id))S.team=S.team.filter(x=>x!==id);else if(S.team.length>=3){toast('Team ist voll (max. 3)');return}else S.team.push(id)}
- else if(a==='train'){const m=findM(ui.sel),k=+v;if(!m||S.km<k)return;S.km=r1(S.km-k);const up=addXp(m,k*15);toast(up?`${SP[m.sp].n} ist jetzt Lv ${m.lv}! +${up} FP`:`+${k*15} EP`)}
+ else if(a==='evolve'){const m=findM(+v);if(!m||!canEvo(m))return;const o=m.sp,n=EVO[o][0];m.sp=n;if(!S.seen.includes(n))S.seen.push(n);modal(`<h2>Nanu?</h2><div class="evobox">${mon(o,170,false,'o')}${mon(n,170,false,'n')}</div><p><b>${SP[o].n}</b> hat sich zu <b>${SP[n].n}</b> entwickelt! Alle Werte steigen um rund 30 %.</p>`)}
+ else if(a==='train'){const m=findM(ui.sel),k=+v;if(!m||S.km<k)return;S.km=r1(S.km-k);const up=addXp(m,k*15);toast(up?(canEvo(m)?`✨ ${SP[m.sp].n} kann sich entwickeln!`:`${SP[m.sp].n} ist jetzt Lv ${m.lv}! +${up} FP`):`+${k*15} EP`)}
  else if(a==='buysp'){const m=findM(ui.sel);if(!m||S.km<2)return;S.km=r1(S.km-2);m.pts++;toast('+1 Fähigkeitspunkt')}
  else if(a==='stat'){const m=findM(ui.sel);if(!m||m.pts<1)return;m.pts--;m.bo[v]++}
  else if(a==='learn'){const m=findM(ui.sel),x=learnset(m.sp).find(q=>q.a===v);if(!m||!x||m.pts<x.c||m.lv<x.lv)return;m.pts-=x.c;m.known.push(v);if(m.active.length<4)m.active.push(v);toast(`${SP[m.sp].n} lernt ${ATT[v].n}!`)}
