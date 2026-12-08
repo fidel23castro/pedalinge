@@ -12,8 +12,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Bei jedem Update beide Werte erhöhen
-        versionCode = 10
-        versionName = "0.10"
+        versionCode = 11
+        versionName = "0.11"
     }
 
     buildTypes {

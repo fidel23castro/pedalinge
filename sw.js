@@ -1,6 +1,6 @@
-// Pedal Pals Service Worker – v0.10 – 2026-12-08
+// Pedal Pals Service Worker – v0.11 – 2026-12-08
 // Bei jedem Update VERSION hochzählen, dann holen sich alle Geräte die neue Fassung.
-const VERSION = 'pedalinge-v0.10';
+const VERSION = 'pedalinge-v0.11';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
