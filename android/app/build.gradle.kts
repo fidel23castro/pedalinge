@@ -16,9 +16,24 @@ android {
         versionName = "0.14"
     }
 
+    // Signatur-Schlüssel kommt nur beim automatischen Bau auf GitHub aus den Secrets
+    // (ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD) – er liegt nie im Repo.
+    val ksPath = System.getenv("PP_KEYSTORE")
+    signingConfigs {
+        if (ksPath != null) {
+            create("release") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("PP_KEYSTORE_PASSWORD")
+                keyAlias = "pedalpals"
+                keyPassword = System.getenv("PP_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (ksPath != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
     compileOptions {

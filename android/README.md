@@ -1,5 +1,7 @@
 # Pedal Pals – Android-App v0.8 (08.12.2026)
 
+Fertige APK (automatisch gebaut): https://github.com/fidel23castro/pedalinge/releases/latest/download/PedalPals.apk
+
 Die App lädt das Spiel von https://fidel23castro.github.io/pedalinge/ (Updates ohne neue APK). Ohne Netz und ohne gespeicherte Online-Version zeigt sie die eingebaute Fassung.
 
 Native Android-Hülle für das Spiel. Die GPS-Fahrt läuft als Vordergrund-Dienst und zeichnet auch bei ausgeschaltetem Bildschirm oder im Hintergrund weiter auf. Die Benachrichtigung zeigt km und Zeit.
