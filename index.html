@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedal Pals v0.16 – 2026-12-08 – schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.17 – 2026-12-08 – Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -64,7 +64,7 @@ details.card{display:block}details.card summary{cursor:pointer;min-height:32px;l
 <header class="hd">
   <div class="wrap">
     <div>
-      <div class="brand">Pedal Pals · v0.16</div>
+      <div class="brand">Pedal Pals · v0.17</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -148,6 +148,9 @@ nav button.on{color:var(--ink)}nav button.on svg{color:var(--acc)}
 .ibox{background:var(--card);border-radius:28px;max-width:400px;width:100%;padding:18px 18px 14px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 .ibox h2{font-size:30px}.ibox p{margin:0;color:var(--mute);max-width:34ch}
 .ipic .big{width:140px;height:140px}
+.cfg{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;margin:4px 0}.cfg label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}.cfg input{width:6ch;font-size:20px;min-height:44px;padding:4px 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{padding:0 2px;font-size:15px}
+.ibox{max-height:94vh;overflow-y:auto}
 .ipic{height:160px;width:100%;display:flex;align-items:center;justify-content:center;gap:4px;background:linear-gradient(var(--sky),var(--sky2));border-radius:20px;overflow:hidden}
 .idots{display:flex;gap:6px}.idots span{width:9px;height:9px;border-radius:50%;background:var(--line)}.idots span.on{background:var(--acc);width:22px;border-radius:9px}
 @media(max-width:600px){.hd .wrap{min-height:160px}.scene{height:140px}.arena{height:300px}.stat{grid-template-columns:6.5em minmax(0,1fr) 2.6em auto}}
@@ -253,6 +256,17 @@ const EVO={funkel:['funkoltra',12,'Funkoltra'],pfuetz:['prielwal',12,'Prielwal']
  zappi:['zappelzorn',16,'Zappelzorn'],moewli:['moewenkapitaen',16,'Möwenkapitän']};
 for(const [f,[t,lv,n]] of Object.entries(EVO))SP[t]={...SP[f],n,b:SP[f].b.map(x=>Math.round(x*1.3)),base:f};
 const evolveTo=(sp,lv)=>{while(EVO[sp]&&lv>=EVO[sp][1])sp=EVO[sp][0];return sp};
+/* Persönliche Einstellungen: übliche Tourlänge + Schwierigkeit */
+const DIFF={l:{n:'Leicht',lv:.75,ai:.4,q:5,t:'Schwächere Gegner, Orden kommen schneller.'},n:{n:'Normal',lv:1,ai:.7,q:3,t:'Ausgewogen – so ist das Spiel gedacht.'},s:{n:'Schwer',lv:1.2,ai:.85,q:2.5,t:'Starke, kluge Gegner – für Ehrgeizige.'}};
+const CFG=()=>S.cfg||{min:8,max:25,diff:'n'};
+const F=()=>Math.min(4,Math.max(.25,((+CFG().min)+(+CFG().max))/2/16.5));   // 1 = Touren von ca. 8–25 km
+const D=()=>DIFF[CFG().diff]||DIFF.n;
+const rk=x=>Math.max(.5,Math.round(x*2)/2);
+const XPK=()=>Math.round(15/F());              // EP pro km Training
+const SPC=()=>rk(2*F());                       // km pro gekauftem Fähigkeitspunkt
+const PCOST=()=>Math.max(.1,Math.round(.5*F()*10)/10); // km pro Übungskampf
+const arLv=l=>Math.max(2,Math.round(l*D().lv));
+const eggChance=km=>km>=5*F()?Math.min(.9,km/(14*F())):0;
 const canEvo=m=>!!(EVO[m.sp]&&m.lv>=EVO[m.sp][1]);
 const EGGNEED=[3,6,10,16];
 
@@ -331,14 +345,14 @@ function newMon(sp){const m={id:S.nid++,sp,lv:1,xp:0,pts:0,bo:{hp:0,atk:0,def:0}
 function rollEggs(km){
  // Balance für typische Touren ab ~8 km: Chance steigt mit der Strecke
  const out=[];
- if(km>=5&&Math.random()<Math.min(.9,km/14))out.push(1);
- if(km>=20)out.push(1);
- if(km>=35)out.push(1);
+ if(Math.random()<eggChance(km))out.push(1);
+ if(km>=20*F())out.push(1);
+ if(km>=35*F())out.push(1);
  return out.slice(0,Math.max(0,6-S.eggs.length)).map(()=>{
-  const x=Math.random();const r=km>=15&&x<.12?3:km>=8&&x<.4?2:1;
+  const x=Math.random();const r=km>=15*F()&&x<.12?3:km>=8*F()&&x<.4?2:1;
   const pool=Object.keys(SP).filter(k=>SP[k].r===r&&!SP[k].base);
   const sp=pool[Math.floor(Math.random()*pool.length)];
-  const e={id:S.nid++,sp,need:EGGNEED[r],prog:0,r};S.eggs.push(e);return e});
+  const e={id:S.nid++,sp,need:rk(EGGNEED[r]*F()),prog:0,r};S.eggs.push(e);return e});
 }
 function addRide(km,g){
  km=r1(km);if(!(km>0)||km>500){toast('Bitte 0,1 bis 500 km eingeben');return}
@@ -355,15 +369,15 @@ function startBattle(ai){
  const t=team();if(!t.length){toast('Erst ein Monster schlüpfen lassen');return}
  let foes,name,title;
  if(ai==='p'){
-  if(S.km<.5){toast('Übungskampf kostet 0,5 km');return}
-  S.km=r1(S.km-.5);
+  if(S.km<PCOST()){toast(`Übungskampf kostet ${fk(PCOST())} km`);return}
+  S.km=r1(S.km-PCOST());
   const avg=Math.round(t.reduce((a,m)=>a+m.lv,0)/t.length);
   const ks=Object.keys(SP).filter(k=>!SP[k].base);const n=1+Math.floor(Math.random()*Math.min(3,t.length));
   foes=Array.from({length:n},()=>{let sp=ks[Math.floor(Math.random()*ks.length)];const lv=Math.max(1,avg-1+Math.floor(Math.random()*3)-(n>1?1:0));sp=evolveTo(sp,lv);return mkB(sp,lv,{hp:0,atk:0,def:0},enemyAtt(sp,lv))});
   name='Radler Tom';title='Übungskampf';var bg=3,ti=5;
  }else{
   const a=AR[ai];name=a.tr;title=a.n;var bg=a.a,ti=a.ti;
-  foes=a.team.map(([s0,lv])=>{const sp=evolveTo(s0,lv),q=Math.floor(lv/3);return mkB(sp,lv,{hp:q,atk:q,def:q},enemyAtt(sp,lv))});
+  foes=a.team.map(([s0,l0])=>{const lv=arLv(l0),sp=evolveTo(s0,lv),q=Math.floor(lv/D().q);return mkB(sp,lv,{hp:q,atk:q,def:q},enemyAtt(sp,lv))});
  }
  const me0=t.map(m=>mkB(m.sp,m.lv,m.bo,m.active.slice(),m));
  ui.B={ai,bg,ti,name,title,foes,me:me0,fi:0,mi:0,over:0,busy:0,skip:0,lines:[`${name} fordert dich heraus!`,`${name} schickt ${SP[foes[0].sp].n} (Lv ${foes[0].lv}).`],d:{mi:0,fi:0,mh:me0[0].hp,fh:foes[0].hp}};
@@ -385,7 +399,7 @@ function turn(i){
  const me=B.me[B.mi],fo=B.foes[B.fi],ev=[];
  const val=k=>{const A=ATT[k];return A.heal?(fo.hp<fo.st.hp*.35?999:0):A.p*(A.acc||.97)*mult(A.t,SP[me.sp].t)*(A.t===SP[fo.sp].t?1.25:1)};
  const best=fo.att.slice().sort((x,y)=>val(y)-val(x))[0];
- const fa=Math.random()<(B.ai==='p'?.45:.7)?best:fo.att[Math.floor(Math.random()*fo.att.length)];
+ const fa=Math.random()<(B.ai==='p'?.45:D().ai)?best:fo.att[Math.floor(Math.random()*fo.att.length)];
  const order=me.st.spd>=fo.st.spd?[[me,fo,me.att[i],'','m'],[fo,me,fa,'Gegn. ','f']]:[[fo,me,fa,'Gegn. ','f'],[me,fo,me.att[i],'','m']];
  for(const [u,t,k,w,sd] of order){if(u.hp<=0||t.hp<=0)continue;ev.push(snap(B,act(u,t,k,w,sd)))}
  if(fo.hp<=0){ev.push(snap(B,{t:`Gegn. ${SP[fo.sp].n} ist erschöpft!`,faint:'f'}));B.fi++;
@@ -434,7 +448,7 @@ function vDetail(m){
  <div class="card" style="margin-top:12px"><div class="row" style="align-items:center">${mon(m.sp,120,false,'')}<div style="flex:1"><h2 style="font-size:34px">${s.n}</h2><div class="row">${chip(s.t)}<b>Lv ${m.lv}</b><span class="mute">${m.pts} Fähigkeitspunkte</span></div><div class="bar" style="margin:8px 0 2px"><i style="width:${m.xp/need*100}%"></i></div><div class="mute">${m.xp} / ${need} EP</div>${EVO[m.sp]?(canEvo(m)?`<button data-a="evolve" data-v="${m.id}" style="margin-top:8px">✨ Entwickeln zu ${S.seen.includes(EVO[m.sp][0])?SP[EVO[m.sp][0]].n:'???'}</button>`:`<div class="note">Entwickelt sich ab Lv ${EVO[m.sp][1]}</div>`):(SP[m.sp].base?`<div class="note">Endform · entwickelt aus ${SP[SP[m.sp].base].n}</div>`:'')}</div></div>
  ${sr('KP',st.hp,'hp')}${sr('Angriff',st.atk,'atk')}${sr('Verteidigung',st.def,'def')}${sr('Tempo',st.spd,'')}
  <p class="note">Ein Fähigkeitspunkt gibt +6 KP oder +2 Angriff oder +2 Verteidigung. Pro Level gibt es einen Punkt.</p></div></section>
- <section class="sec"><h2>Training</h2><p class="lead">Kilometer werden zu Erfahrung: 1 km = 15 EP.</p><div class="row"><button data-a="train" data-v="1" ${S.km<1?'disabled':''}>1 km · +15 EP</button><button data-a="train" data-v="5" ${S.km<5?'disabled':''}>5 km · +75 EP</button><button class="ghost" data-a="buysp" ${S.km<2?'disabled':''}>${ic('star')}Fähigkeitspunkt kaufen · 2 km</button></div></section>
+ <section class="sec"><h2>Training</h2><p class="lead">Kilometer werden zu Erfahrung: 1 km = ${XPK()} EP.</p><div class="row"><button data-a="train" data-v="1" ${S.km<1?'disabled':''}>1 km · +${XPK()} EP</button><button data-a="train" data-v="5" ${S.km<5?'disabled':''}>5 km · +${5*XPK()} EP</button><button class="ghost" data-a="buysp" ${S.km<SPC()?'disabled':''}>${ic('star')}Fähigkeitspunkt kaufen · ${fk(SPC())} km</button></div></section>
  <section class="sec"><h2>Attacken</h2><p class="lead">Maximal 4 aktiv. Neue Attacken kosten Fähigkeitspunkte.</p><div class="card">${learnset(m.sp).map(x=>{const A=ATT[x.a],kn=m.known.includes(x.a),ac=m.active.includes(x.a);
   const btn=kn?`<button class="${ac?'':'ghost'}" data-a="equip" data-v="${x.a}">${ac?'Aktiv':'Inaktiv'}</button>`:m.lv>=x.lv?`<button class="ghost" data-a="learn" data-v="${x.a}" ${m.pts<x.c?'disabled':''}>Lernen · ${x.c} FP</button>`:`<span class="mute">ab Lv ${x.lv}</span>`;
   return `<div class="att"><div><b>${A.n}</b> ${chip(A.t)}<div class="mute">${A.heal?'Heilt 35 % KP':`Stärke ${A.p}${A.acc?` · ${Math.round(A.acc*100)} % Treffer`:''}`}</div></div>${btn}</div>`}).join('')}</div>
@@ -445,8 +459,8 @@ function vArena(){
  const t=team();
  return `<section class="sec"><h2>Orden</h2><div class="badges">${AR.map((a,i)=>`<div>${badge(a,i<S.badges)}<br>${a.b}</div>`).join('')}</div></section>
  <section class="sec"><h2>Dein Team</h2>${t.length?`<div class="row">${t.map(m=>`<div class="card c" style="padding:8px 12px">${mon(m.sp,56)}<b>${SP[m.sp].n}</b><span class="mute">Lv ${m.lv}</span></div>`).join('')}</div><p class="note">Team im Tab „Monster“ per Stern wählen.</p>`:`<div class="empty">Noch kein Monster. Erst ein Ei ausbrüten.</div>`}</section>
- <section class="sec"><h2>Übungskampf</h2><div class="card">${window.IMG?`<div class="strip" style="background-image:url(${IMG.a[3]})"><img class="av" src="${IMG.t[5]}" width="56" height="56" alt=""></div>`:''}<p style="margin:0">Ein zufälliger Radler auf deinem Niveau. Bringt Erfahrung.</p><div class="row"><button data-a="fight" data-v="p" ${!t.length||S.km<.5?'disabled':''}>${ic('swords')}Kämpfen · 0,5 km</button></div></div></section>
- <section class="sec"><h2>Arenen</h2><div class="grid">${AR.map((a,i)=>{const lock=i>S.badges,done=i<S.badges;return `<div class="card">${window.IMG?`<div class="strip" style="background-image:url(${IMG.a[a.a]})${lock?';filter:grayscale(.8) brightness(.8)':''}"><img class="av" src="${IMG.t[a.ti]}" width="56" height="56" alt=""></div>`:''}<div class="row">${badge(a,done,44)}<div><h3>${a.n}</h3><div class="mute">${a.tr}</div></div></div><div class="row">${a.team.map(([s0,lv])=>{const sp=evolveTo(s0,lv);return `<span title="${lock?'?':SP[sp].n}">${mon(sp,44,lock)}</span><span class="mute">Lv ${lv}</span>`}).join('')}</div>${lock?`<span class="mute">${window.ICO?`<img class="ico" src="${ICO.lock}" alt="">`:''}Erst ${AR[i-1].b} holen</span>`:`<button data-a="fight" data-v="${i}" ${!t.length?'disabled':''}>${ic('swords')}${done?'Revanche':'Herausfordern'}</button>`}</div>`}).join('')}</div></section>`;
+ <section class="sec"><h2>Übungskampf</h2><div class="card">${window.IMG?`<div class="strip" style="background-image:url(${IMG.a[3]})"><img class="av" src="${IMG.t[5]}" width="56" height="56" alt=""></div>`:''}<p style="margin:0">Ein zufälliger Radler auf deinem Niveau. Bringt Erfahrung.</p><div class="row"><button data-a="fight" data-v="p" ${!t.length||S.km<PCOST()?'disabled':''}>${ic('swords')}Kämpfen · ${fk(PCOST())} km</button></div></div></section>
+ <section class="sec"><h2>Arenen</h2><div class="grid">${AR.map((a,i)=>{const lock=i>S.badges,done=i<S.badges;return `<div class="card">${window.IMG?`<div class="strip" style="background-image:url(${IMG.a[a.a]})${lock?';filter:grayscale(.8) brightness(.8)':''}"><img class="av" src="${IMG.t[a.ti]}" width="56" height="56" alt=""></div>`:''}<div class="row">${badge(a,done,44)}<div><h3>${a.n}</h3><div class="mute">${a.tr}</div></div></div><div class="row">${a.team.map(([s0,l0])=>{const lv=arLv(l0),sp=evolveTo(s0,lv);return `<span title="${lock?'?':SP[sp].n}">${mon(sp,44,lock)}</span><span class="mute">Lv ${lv}</span>`}).join('')}</div>${lock?`<span class="mute">${window.ICO?`<img class="ico" src="${ICO.lock}" alt="">`:''}Erst ${AR[i-1].b} holen</span>`:`<button data-a="fight" data-v="${i}" ${!t.length?'disabled':''}>${ic('swords')}${done?'Revanche':'Herausfordern'}</button>`}</div>`}).join('')}</div></section>`;
 }
 function hpb(b,hp,prev,cls){const p=hp/b.st.hp*100,q=prev/b.st.hp*100;return `<div class="hpb ${cls}"><div class="row" style="justify-content:space-between"><b>${SP[b.sp].n}</b><span class="mute">Lv ${b.lv}</span></div><div class="bar"><i class="${p<25?'cr':p<50?'lo':''}" style="width:${q}%" data-to="${p}"></i></div><div class="mute">${hp} / ${b.st.hp} KP</div></div>`}
 function vBattle(){
@@ -518,9 +532,10 @@ function vRide(){
  return `<section class="sec"><h2>Fahrt</h2><p class="lead">Jeder Kilometer landet auf deinem Guthaben. Lange Fahrten bringen Eier.</p><div class="card c">${live}</div></section>
  <section class="sec"><details class="card"><summary><b>Fahrt ohne GPS nachtragen</b></summary><form id="rf" class="row" style="margin-top:10px"><label for="rkm" class="mute" style="width:100%">Gefahrene Strecke in km</label><input id="rkm" type="number" inputmode="decimal" step="0.1" min="0.1" max="500" placeholder="12,5"><button type="submit">Eintragen</button></form>
  <div class="row" style="margin-top:10px"><span class="mute">Testmodus:</span>${[8,12,18,25].map(k=>`<button class="ghost" data-a="test" data-v="${k}">+${k} km</button>`).join('')}</div></details></section>
- <section class="sec"><h2>Eier finden</h2><div class="card"><div class="inf"><span>Ab 5 km</span><b>Chance auf ein Ei<br><small class="mute" style="font-weight:700">8 km ≈ 57 % · 12 km ≈ 86 %</small></b></div><div class="inf"><span>Ab 8 km</span><b>Seltene Eier möglich</b></div><div class="inf"><span>Ab 15 km</span><b>Legendäre Eier möglich</b></div><div class="inf"><span>Ab 20 / 35 km</span><b>+1 / +2 Eier sicher</b></div><div class="inf" style="border:0"><span>Nest</span><b>Platz für 6 Eier</b></div></div></section>
+ <section class="sec"><h2>Eier finden</h2><div class="card"><div class="inf"><span>Ab ${fk(5*F())} km</span><b>Chance auf ein Ei<br><small class="mute" style="font-weight:700">${fk(CFG().min)} km ≈ ${Math.round(eggChance(+CFG().min)*100)} % · ${fk(CFG().max)} km ≈ ${Math.round(eggChance(+CFG().max)*100)} %</small></b></div><div class="inf"><span>Ab ${fk(8*F())} km</span><b>Seltene Eier möglich</b></div><div class="inf"><span>Ab ${fk(15*F())} km</span><b>Legendäre Eier möglich</b></div><div class="inf"><span>Ab ${fk(20*F())} / ${fk(35*F())} km</span><b>+1 / +2 Eier sicher</b></div><div class="inf" style="border:0"><span>Nest</span><b>Platz für 6 Eier</b></div></div></section>
+ <section class="sec"><h2>Einstellungen</h2><div class="card">${cfgForm()}<button data-a="cfgsave">Speichern</button><p class="note">Gilt für neue Eier, Training und Arenen. Eier im Nest behalten ihren Preis.</p></div></section>
  <section class="sec"><h2>Bisherige Fahrten</h2>${S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.g?' <span class="chip" style="--tc:#3f9a4a">GPS</span>':''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt eingetragen.</div>`}</section>
- <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.16 · 08.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
+ <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.17 · 08.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
 }
 
 /* Lade-Bildschirm und Einführung für neue Spieler */
@@ -531,11 +546,24 @@ const INTRO=[
  {t:'Eier finden & ausbrüten',p:'Ab 5 km liegen manchmal Eier am Wegrand. Steck Kilometer hinein: Die Schale bekommt Risse, bis dein Pal schlüpft.',img:()=>egg({sp:'pfuetz',prog:3,need:5},112)},
  {t:'Trainieren',p:'Kilometer werden zu Erfahrung. Jedes Level bringt einen Fähigkeitspunkt. Ab Level 12 entwickeln sich deine Pals in stärkere Formen.',img:()=>mon('deichbaer',130)},
  {t:'Arenen & Orden',p:'Stell ein Team aus bis zu 3 Pals zusammen, fordere die Arena-Trainer heraus und hol dir alle 5 Orden.',img:()=>AR.slice(0,3).map(a=>badge(a,1,72)).join('')},
+ {t:'Deine Touren',setup:1,p:'Wie weit fährst du normalerweise am Stück? Danach richten sich die km-Preise für Eier und Training.',img:()=>ic('speed','big')},
  {t:'Los geht’s!',p:'Such dir jetzt deinen ersten Begleiter aus. Tipp: Wasser schlägt Stein, Pflanze schlägt Wasser, Blitz schlägt Wasser und Wind.',img:()=>['funkel','pfuetz','moos'].map(k=>egg({sp:k,prog:0,need:1},76)).join('')}
 ];
+function cfgForm(){
+ const c=CFG(),mn=ui.cmin??c.min,mx=ui.cmax??c.max,d=ui.cd??c.diff;
+ return `<div class="cfg"><label>Kürzeste Tour<span><input id="cmin" type="number" inputmode="decimal" min="0.5" step="0.5" value="${mn}"> km</span></label><label>Längste Tour<span><input id="cmax" type="number" inputmode="decimal" min="0.5" step="0.5" value="${mx}"> km</span></label>
+ <div class="mute" style="font-weight:800;margin-top:4px">Schwierigkeit</div><div class="seg">${Object.entries(DIFF).map(([k,o])=>`<button class="${d===k?'':'ghost'}" data-a="diff" data-v="${k}">${o.n}</button>`).join('')}</div><p class="note" style="margin:0">${DIFF[d].t}</p></div>`;
+}
+function keepCfgInputs(){const a=$('cmin'),b=$('cmax');if(a)ui.cmin=a.value;if(b)ui.cmax=b.value}
+function saveCfg(){
+ keepCfgInputs();const num=v=>parseFloat(String(v).replace(',','.'));
+ const mn=num(ui.cmin??CFG().min),mx=num(ui.cmax??CFG().max);
+ if(!(mn>=.5)||!(mx>=mn)||mx>300){toast('Bitte gültige km eingeben (längste ≥ kürzeste)');return false}
+ S.cfg={min:mn,max:mx,diff:ui.cd??CFG().diff};ui.cmin=ui.cmax=ui.cd=undefined;return true;
+}
 function vIntro(){
  const i=ui.ix,s=INTRO[i],last=i===INTRO.length-1;
- return `<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="it"><div class="ipic">${s.img()}</div><h2 id="it">${s.t}</h2><p>${s.p}</p>
+ return `<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="it"><div class="ipic">${s.img()}</div><h2 id="it">${s.t}</h2><p>${s.p}</p>${s.setup?cfgForm():''}
  <div class="idots">${INTRO.map((x,j)=>`<span class="${j===i?'on':''}"></span>`).join('')}</div>
  <div class="row" style="justify-content:space-between;width:100%">${i?`<button class="ghost" data-a="iprev">Zurück</button>`:`<button class="ghost" data-a="iskip">Überspringen</button>`}<button data-a="inext">${last?'Los geht’s!':'Weiter'}</button></div></div>`;
 }
@@ -559,19 +587,21 @@ document.addEventListener('click',e=>{
  if(a!=='reset')ui.resetArm=false;if(a!=='gpscancel')ui.cancelArm=false;
  if(a==='tab'){if(ui.B&&v!=='arena'&&(ui.B.busy||!ui.B.over)){toast('Erst den Kampf beenden');return}ui.tab=v;ui.sel=null;if(ui.B&&ui.B.over)ui.B=null;window.scrollTo(0,0)}
  else if(a==='close'){$('mod').hidden=true;return}
- else if(a==='inext'){if(ui.ix>=INTRO.length-1){ui.ix=-1;S.intro=1;ui.tab='nest'}else ui.ix++}
- else if(a==='iprev'){ui.ix=Math.max(0,ui.ix-1)}
+ else if(a==='inext'){if(INTRO[ui.ix].setup&&!saveCfg())return;if(ui.ix>=INTRO.length-1){ui.ix=-1;S.intro=1;ui.tab='nest'}else ui.ix++}
+ else if(a==='diff'){keepCfgInputs();ui.cd=v}
+ else if(a==='cfgsave'){if(saveCfg())toast('Gespeichert')}
+ else if(a==='iprev'){keepCfgInputs();ui.ix=Math.max(0,ui.ix-1)}
  else if(a==='iskip'){ui.ix=-1;S.intro=1}
  else if(a==='help'){ui.ix=0}
- else if(a==='starter'){S.eggs.push({id:S.nid++,sp:v,need:EGGNEED[0],prog:0,r:1,st:1});S.started=true;modal(`<h2>Gute Wahl!</h2>${egg(S.eggs[0],100,'pop')}<p>Dein Ei liegt im Nest. Es braucht ${EGGNEED[0]} km. Trag deine erste Fahrt ein!</p>`)}
+ else if(a==='starter'){S.eggs.push({id:S.nid++,sp:v,need:rk(EGGNEED[0]*F()),prog:0,r:1,st:1});S.started=true;modal(`<h2>Gute Wahl!</h2>${egg(S.eggs[0],100,'pop')}<p>Dein Ei liegt im Nest. Es braucht ${fk(S.eggs[0].need)} km. Trag deine erste Fahrt ein!</p>`)}
  else if(a==='inv'){const[id,amt]=v.split('|');const e=S.eggs.find(x=>x.id===+id);if(!e)return;const rest=r1(e.need-e.prog);const x=r1(Math.min(S.km,amt==='all'?rest:Math.min(+amt,rest)));if(x<=0)return;S.km=r1(S.km-x);e.prog=r1(e.prog+x);render();const el=document.querySelector(`#egg${e.id} svg`);if(el&&e.prog<e.need)el.classList.add('wob');if(e.prog>=e.need)toast('Es knackt! Das Ei ist bereit.');return}
  else if(a==='hatch'){const i=S.eggs.findIndex(x=>x.id===+v);if(i<0)return;const e=S.eggs.splice(i,1)[0];const neu=!S.seen.includes(e.sp);newMon(e.sp);modal(`<h2>${SP[e.sp].n} ist geschlüpft!</h2><div class="pop">${mon(e.sp,150)}</div>${chip(SP[e.sp].t)}<p>${neu?'Neu in deiner Sammlung! ':''}Trainier es im Tab „Monster“ mit Kilometern.</p>`)}
  else if(a==='sel'){ui.sel=+v;window.scrollTo(0,0)}
  else if(a==='back')ui.sel=null;
  else if(a==='team'){const id=+v;if(S.team.includes(id))S.team=S.team.filter(x=>x!==id);else if(S.team.length>=3){toast('Team ist voll (max. 3)');return}else S.team.push(id)}
  else if(a==='evolve'){const m=findM(+v);if(!m||!canEvo(m))return;const o=m.sp,n=EVO[o][0];m.sp=n;if(!S.seen.includes(n))S.seen.push(n);modal(`<h2>Nanu?</h2><div class="evobox">${mon(o,170,false,'o')}${mon(n,170,false,'n')}</div><p><b>${SP[o].n}</b> hat sich zu <b>${SP[n].n}</b> entwickelt! Alle Werte steigen um rund 30 %.</p>`)}
- else if(a==='train'){const m=findM(ui.sel),k=+v;if(!m||S.km<k)return;S.km=r1(S.km-k);const up=addXp(m,k*15);toast(up?(canEvo(m)?`✨ ${SP[m.sp].n} kann sich entwickeln!`:`${SP[m.sp].n} ist jetzt Lv ${m.lv}! +${up} FP`):`+${k*15} EP`)}
- else if(a==='buysp'){const m=findM(ui.sel);if(!m||S.km<2)return;S.km=r1(S.km-2);m.pts++;toast('+1 Fähigkeitspunkt')}
+ else if(a==='train'){const m=findM(ui.sel),k=+v;if(!m||S.km<k)return;S.km=r1(S.km-k);const up=addXp(m,k*XPK());toast(up?(canEvo(m)?`✨ ${SP[m.sp].n} kann sich entwickeln!`:`${SP[m.sp].n} ist jetzt Lv ${m.lv}! +${up} FP`):`+${k*XPK()} EP`)}
+ else if(a==='buysp'){const m=findM(ui.sel);if(!m||S.km<SPC())return;S.km=r1(S.km-SPC());m.pts++;toast('+1 Fähigkeitspunkt')}
  else if(a==='stat'){const m=findM(ui.sel);if(!m||m.pts<1)return;m.pts--;m.bo[v]++}
  else if(a==='learn'){const m=findM(ui.sel),x=learnset(m.sp).find(q=>q.a===v);if(!m||!x||m.pts<x.c||m.lv<x.lv)return;m.pts-=x.c;m.known.push(v);if(m.active.length<4)m.active.push(v);toast(`${SP[m.sp].n} lernt ${ATT[v].n}!`)}
  else if(a==='equip'){const m=findM(ui.sel);if(m.active.includes(v)){if(m.active.length<=1){toast('Mindestens eine Attacke aktiv');return}m.active=m.active.filter(x=>x!==v)}else{if(m.active.length>=4){toast('Schon 4 aktiv – erst eine abwählen');return}m.active.push(v)}}
