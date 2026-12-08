@@ -1,0 +1,206 @@
+package de.pedalinge.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
+
+class MainActivity : ComponentActivity() {
+
+    companion object {
+        /**
+         * Leer = eingebaute Spielversion aus app/src/main/assets/www.
+         * Mit Adresse (z. B. "https://pedalinge.pages.dev/") lädt die App das Spiel aus dem Netz:
+         * Updates der Oberfläche dann ohne neue APK. Achtung: Spielstand ist pro Adresse getrennt.
+         */
+        const val GAME_URL = "https://fidel23castro.github.io/pedalinge/"
+        const val ASSET_HOST = "appassets.androidplatform.net"
+        const val ASSET_URL = "https://$ASSET_HOST/assets/www/index.html"
+    }
+
+    private lateinit var web: WebView
+
+    private val permLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        if (hasLocation()) startRideService()
+        else RideService.setErr(this, "Standort nicht erlaubt – bitte in den App-Einstellungen freigeben.")
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true)   // Debug: chrome://inspect
+        }
+
+        val root = FrameLayout(this).apply { setBackgroundColor(0xFF9FD6FF.toInt()) }
+        web = WebView(this)
+        root.addView(web, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
+
+        // Platz für Statusleiste und Navigationsleiste lassen (Android 15: randlos)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val s = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(s.left, s.top, s.right, s.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+        }
+        web.addJavascriptInterface(Bridge(), "Android")
+
+        val loader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+        val gameHost = if (GAME_URL.isEmpty()) ASSET_HOST else Uri.parse(GAME_URL).host
+        val appPrefs = getSharedPreferences("app", MODE_PRIVATE)
+
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                loader.shouldInterceptRequest(request.url)
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (request.url.host == gameHost || request.url.host == ASSET_HOST) return false
+                // Fremde Links im normalen Browser öffnen
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
+                return true
+            }
+
+            // Online-Version geladen -> merken
+            override fun onPageFinished(view: WebView, url: String) {
+                if (GAME_URL.isNotEmpty() && url.startsWith(GAME_URL)) appPrefs.edit().putBoolean("remoteOk", true).apply()
+            }
+
+            // Online-Version nicht erreichbar (noch nie geladen / kein Netz) -> eingebaute Version zeigen
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame && GAME_URL.isNotEmpty() && request.url.host != ASSET_HOST) view.loadUrl(ASSET_URL)
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                if (request.isForMainFrame && response.statusCode >= 400 && request.url.host != ASSET_HOST) view.loadUrl(ASSET_URL)
+            }
+        }
+
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else web.loadUrl(if (GAME_URL.isEmpty()) ASSET_URL else GAME_URL)
+
+        // Zurück-Taste: App in den Hintergrund statt schließen (Fahrt läuft weiter)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { moveTaskToBack(true) }
+        })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+    }
+
+    override fun onPause() {
+        web.onPause()
+        super.onPause()
+    }
+
+    private fun hasLocation() =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun requestRide() {
+        val p = RideService.prefs(this)
+        // Fahrt sofort als aktiv markieren, damit die Oberfläche den Zustand sieht
+        if (!p.getBoolean("active", false)) {
+            p.edit().putBoolean("active", true).putString("km", "0")
+                .putLong("t0", System.currentTimeMillis()).putFloat("acc", -1f)
+                .putString("err", "Suche GPS-Signal …").apply()
+        }
+        val need = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 33) need += Manifest.permission.POST_NOTIFICATIONS
+        val missing = need.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isEmpty()) startRideService() else permLauncher.launch(missing.toTypedArray())
+    }
+
+    private fun startRideService() {
+        ContextCompat.startForegroundService(this, Intent(this, RideService::class.java))
+        askBatteryOnce()
+    }
+
+    /** Einmalig fragen, ob die App vom Akku-Sparen ausgenommen werden darf (sonst beenden manche Handys den Dienst). */
+    private fun askBatteryOnce() {
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        val prefs = getSharedPreferences("app", MODE_PRIVATE)
+        if (pm.isIgnoringBatteryOptimizations(packageName) || prefs.getBoolean("askedBattery", false)) return
+        prefs.edit().putBoolean("askedBattery", true).apply()
+        AlertDialog.Builder(this)
+            .setTitle("Akku-Optimierung")
+            .setMessage("Damit die Fahrt auch bei ausgeschaltetem Bildschirm sicher weiter aufgezeichnet wird, nimm Pedalinge bitte von der Akku-Optimierung aus.")
+            .setPositiveButton("Einstellen") { _, _ ->
+                runCatching {
+                    @SuppressLint("BatteryLife")
+                    val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+                    startActivity(i)
+                }
+            }
+            .setNegativeButton("Später", null)
+            .show()
+    }
+
+    /** Schnittstelle für die Spiel-Oberfläche: window.Android.* */
+    inner class Bridge {
+        @JavascriptInterface
+        fun isNative(): Boolean = true
+
+        @JavascriptInterface
+        fun startRide() { runOnUiThread { requestRide() } }
+
+        @JavascriptInterface
+        fun stopRide(): Double {
+            val p = RideService.prefs(this@MainActivity)
+            val km = p.getString("km", "0")?.toDoubleOrNull() ?: 0.0
+            p.edit().putBoolean("active", false).putString("km", "0").putString("err", "").apply()
+            runOnUiThread { stopService(Intent(this@MainActivity, RideService::class.java)) }
+            return km
+        }
+
+        @JavascriptInterface
+        fun getRide(): String {
+            val p = RideService.prefs(this@MainActivity)
+            return JSONObject()
+                .put("active", p.getBoolean("active", false))
+                .put("km", p.getString("km", "0")?.toDoubleOrNull() ?: 0.0)
+                .put("t0", p.getLong("t0", 0L))
+                .put("acc", p.getFloat("acc", -1f).toDouble())
+                .put("err", p.getString("err", "") ?: "")
+                .toString()
+        }
+    }
+}
