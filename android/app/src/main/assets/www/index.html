@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedal Pals v0.20 – 2026-12-08 – km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.21 – 2026-12-08 – Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -50,6 +50,9 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line
 <div id="splash" role="status" aria-label="Pedal Pals lädt"><div class="sp-in"><svg class="sp-w" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#1d2433" stroke-width="8"/><circle cx="50" cy="50" r="38" fill="none" stroke="#ff7a3c" stroke-width="3"/><g stroke="#8a91a0" stroke-width="2"><line x1="50" y1="50" x2="88.0" y2="50.0"/><line x1="50" y1="50" x2="82.9" y2="69.0"/><line x1="50" y1="50" x2="69.0" y2="82.9"/><line x1="50" y1="50" x2="50.0" y2="88.0"/><line x1="50" y1="50" x2="31.0" y2="82.9"/><line x1="50" y1="50" x2="17.1" y2="69.0"/><line x1="50" y1="50" x2="12.0" y2="50.0"/><line x1="50" y1="50" x2="17.1" y2="31.0"/><line x1="50" y1="50" x2="31.0" y2="17.1"/><line x1="50" y1="50" x2="50.0" y2="12.0"/><line x1="50" y1="50" x2="69.0" y2="17.1"/><line x1="50" y1="50" x2="82.9" y2="31.0"/></g><circle cx="50" cy="50" r="8" fill="#ffc93c" stroke="#1d2433" stroke-width="3"/></svg><h1>Pedal Pals</h1><p>Radeln. Ausbrüten. Kämpfen.</p><div class="sp-bar"><i></i></div></div></div>
 <style>
 .hd{background:linear-gradient(var(--sky),var(--sky2));position:relative;overflow:hidden}
+.land{position:absolute;left:0;right:0;bottom:0;height:72px;width:100%;pointer-events:none}.sun{position:absolute;right:max(5vw,18px);top:calc(18px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;background:#ffc93c;box-shadow:0 0 0 10px rgba(255,201,60,.22),0 0 30px rgba(255,201,60,.5)}
+.hd .wrap{position:relative;z-index:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{background:#f4f1dc;box-shadow:0 0 0 10px rgba(244,241,220,.12),0 0 30px rgba(244,241,220,.35)}}:root[data-theme=dark] .sun{background:#f4f1dc;box-shadow:0 0 0 10px rgba(244,241,220,.12),0 0 30px rgba(244,241,220,.35)}
 .hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;padding-top:calc(18px + env(safe-area-inset-top));min-height:190px}
 .live{font:800 clamp(56px,16vw,84px)/1 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}.live small{font-size:.35em;margin-left:4px}
 details.card{display:block}details.card summary{cursor:pointer;min-height:32px;list-style-position:inside;padding:4px 0}
@@ -57,14 +60,16 @@ details.card{display:block}details.card summary{cursor:pointer;min-height:32px;l
 .brand{font-size:15px;font-weight:800;color:var(--mute)}
 .kmv{font-family:'Baloo 2';font-weight:800;font-size:clamp(44px,11vw,64px);line-height:1;white-space:nowrap}
 .kmv small{font-size:.4em;margin-left:4px}
-.kms{color:var(--mute);font-size:14px;padding-bottom:22px}
-.scene{width:min(46vw,260px);height:170px;position:relative}
+.kms{color:var(--mute);font-size:14px;padding-bottom:30px}
+.scene{width:min(40vw,200px);height:150px;position:relative}.who{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);filter:drop-shadow(0 6px 4px rgba(0,40,10,.25))}
 .scene>svg{position:absolute;inset:0;width:100%;height:100%}
 </style>
 <header class="hd">
+  <div class="sun" aria-hidden="true"></div>
+  <svg class="land" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52Q90 36 200 46T400 18V72H0Z" fill="var(--grass2)"/><path d="M0 62Q120 50 230 58T400 40V72H0Z" fill="var(--grass)"/></svg>
   <div class="wrap">
     <div>
-      <div class="brand">Pedal Pals · v0.20</div>
+      <div class="brand">Pedal Pals · v0.21</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -154,7 +159,7 @@ nav button.on{color:var(--ink)}nav button.on svg{color:var(--acc)}
 .ibox{max-height:94vh;overflow-y:auto}
 .ipic{height:160px;width:100%;display:flex;align-items:center;justify-content:center;gap:4px;background:linear-gradient(var(--sky),var(--sky2));border-radius:20px;overflow:hidden}
 .idots{display:flex;gap:6px}.idots span{width:9px;height:9px;border-radius:50%;background:var(--line)}.idots span.on{background:var(--acc);width:22px;border-radius:9px}
-@media(max-width:600px){.hd .wrap{min-height:160px}.scene{height:140px}.arena{height:300px}.stat{grid-template-columns:6.5em minmax(0,1fr) 2.6em auto}}
+@media(max-width:600px){.hd .wrap{min-height:160px}.scene{height:130px}.arena{height:300px}.stat{grid-template-columns:6.5em minmax(0,1fr) 2.6em auto}}
 </style>
 <style>
 /* Spiel-Buttons v0.9: dicke 3D-Knöpfe mit Druck-Effekt */
@@ -342,14 +347,14 @@ function mon(id,sz=96,sil=false,cls=''){
 }
 const EG='M60 8C92 8 108 62 108 88C108 116 86 132 60 132C34 132 12 116 12 88C12 62 28 8 60 8Z';
 const CR=['M38 36l6 9-5 6 8 8','M80 46l-6 8 7 5-4 9','M22 82l9 3 4-7 9 5','M68 98l8-5 5 8 10-4','M48 120l5-9 7 4 3-8'];
-function egg(e,sz=110,cls=''){
+function egg(e,sz=110,cls='',plain=false){
  const s=SP[e.sp],st=Math.min(5,Math.floor(e.prog/e.need*5+1e-9)),ready=e.prog>=e.need;
- return `<svg class="${ready?'rdy ':''}${e.r===4?'myth ':''}${cls}" viewBox="0 0 120 140" width="${sz}" height="${Math.round(sz*140/120)}" aria-hidden="true"><ellipse cx="60" cy="134" rx="36" ry="5" fill="#000" opacity=".13"/>${ready?`<path d="${EG}" fill="none" stroke="#ffc93c" stroke-width="12" opacity=".45"/>`:''}<ellipse cx="60" cy="74" rx="54" ry="62" fill="${s.c}" opacity=".35"/>${window.IMG?`<image href="${IMG.egg}" x="10" y="6" width="100" height="128" preserveAspectRatio="xMidYMid meet"/>`:`<path d="${EG}" fill="#fffaf0" stroke="${s.c2}" stroke-width="3"/>`}<g stroke="#3b2f2a" stroke-width="2.8" fill="none" stroke-linejoin="round" stroke-linecap="round">${CR.slice(0,st).map(p=>`<path d="${p}"/>`).join('')}</g></svg>`;
+ return `<svg class="${ready?'rdy ':''}${e.r===4?'myth ':''}${cls}" viewBox="0 0 120 140" width="${sz}" height="${Math.round(sz*140/120)}" aria-hidden="true"><ellipse cx="60" cy="134" rx="36" ry="5" fill="#000" opacity=".13"/>${ready&&!plain?`<path d="${EG}" fill="none" stroke="#ffc93c" stroke-width="12" opacity=".45"/>`:''}${plain?'':`<ellipse cx="60" cy="74" rx="54" ry="62" fill="${s.c}" opacity=".35"/>`}${window.IMG?`<image href="${IMG.egg}" x="10" y="6" width="100" height="128" preserveAspectRatio="xMidYMid meet"/>`:`<path d="${EG}" fill="#fffaf0" stroke="${s.c2}" stroke-width="3"/>`}<g stroke="#3b2f2a" stroke-width="2.8" fill="none" stroke-linejoin="round" stroke-linecap="round">${CR.slice(0,st).map(p=>`<path d="${p}"/>`).join('')}</g></svg>`;
 }
 function scene(){
  const lead=team()[0],e=S.eggs[0];
- const who=lead?mon(lead.sp,96):e?egg(e,80):'';
- return `<svg viewBox="0 0 260 170" preserveAspectRatio="xMidYMax meet"><circle cx="214" cy="40" r="22" fill="#ffc93c"/><circle cx="214" cy="40" r="32" fill="#ffc93c" opacity=".25"/><path d="M0 128Q70 92 150 118T260 104V170H0Z" fill="var(--grass2)"/><path d="M0 146Q90 112 170 140T260 132V170H0Z" fill="var(--grass)"/><path d="M118 102h22M128 96v12" stroke="#fff" stroke-width="2" opacity=".5"/></svg><div style="position:absolute;left:50%;bottom:16px;transform:translateX(-50%)">${who}</div>`;
+ const who=lead?mon(lead.sp,104):e?egg(e,74,'',true):'';
+ return `<div class="who">${who}</div>`;
 }
 const badge=(a,on,sz=56)=>a.bi!=null&&window.IMG?`<img src=\"${IMG.b[a.bi]}\" width=\"${sz}\" height=\"${sz}\" alt=\"\" style=\"${on?'':'filter:grayscale(1);opacity:.35'}\">`:(c=>`<svg viewBox="0 0 60 60" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="${on?c:'var(--line)'}"/><circle cx="30" cy="30" r="19" fill="none" stroke="#fff" stroke-width="3" opacity="${on?.8:.4}"/><path d="M30 16l4 9 10 1-7.5 7 2 10-8.5-5-8.5 5 2-10L16 26l10-1z" fill="${on?'#fff':'var(--card)'}"/></svg>`)(a.c);
 
@@ -576,7 +581,7 @@ function vRide(){
  <section class="sec"><h2>Mythische Eier</h2><div class="card">${Object.values(MYTH).map(m=>`<div class="inf"><span style="white-space:normal">${m.n}</span><b>${S.seen.includes(m.sp)?SP[m.sp].n:'???'}</b></div>`).join('')}<p class="note">Nur bei GPS-Fahrten ab ${fk(5*F())} km, Chance je passender Bedingung 25 %. Fürs Wetter wird am Ende der Fahrt der ungefähre Ort (auf ca. 1 km gerundet) an Open-Meteo geschickt.${S.lastWx?` Letztes Wetter: ${S.lastWx.t} °C, Wind ${S.lastWx.ws} km/h.`:''}</p></div></section>
  <section class="sec"><h2>Einstellungen</h2><div class="card">${cfgForm()}<button data-a="cfgsave">Speichern</button><p class="note">Gilt für neue Eier, Training und Arenen. Eier im Nest behalten ihren Preis.</p></div></section>
  <section class="sec"><h2>Bisherige Fahrten</h2>${S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.g?' <span class="chip" style="--tc:#3f9a4a">GPS</span>':''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt eingetragen.</div>`}</section>
- <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.20 · 08.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
+ <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.21 · 08.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
 }
 
 /* Lade-Bildschirm und Einführung für neue Spieler */
@@ -611,7 +616,7 @@ function vIntro(){
 if(!S.intro&&!S.started)ui.ix=0;
 function render(){
  $('kmv').innerHTML=`${ic('speed','kmic')}${fk(S.km)}<small>km</small>`;document.querySelectorAll('img[data-ic]').forEach(i=>{if(!i.getAttribute('src')&&window.IC)i.src=IC[i.dataset.ic]});
- $('kms').textContent=`Guthaben · gesamt ${fk(S.total)} km · ${S.badges} Orden`;
+ $('kms').textContent=`Gesamt ${fk(S.total)} km · ${S.badges} Orden`;
  $('scene').innerHTML=scene();
  const v={nest:vNest,mon:vMon,arena:vArena,ride:vRide}[ui.tab];
  $('app').innerHTML=v();
