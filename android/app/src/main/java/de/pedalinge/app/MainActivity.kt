@@ -186,7 +186,8 @@ class MainActivity : ComponentActivity() {
         fun stopRide(): Double {
             val p = RideService.prefs(this@MainActivity)
             val km = p.getString("km", "0")?.toDoubleOrNull() ?: 0.0
-            p.edit().putBoolean("active", false).putString("km", "0").putString("err", "").apply()
+            p.edit().putBoolean("active", false).putString("km", "0").putString("err", "")
+                .remove("lat").remove("lon").apply()
             runOnUiThread { stopService(Intent(this@MainActivity, RideService::class.java)) }
             return km
         }
@@ -200,6 +201,8 @@ class MainActivity : ComponentActivity() {
                 .put("t0", p.getLong("t0", 0L))
                 .put("acc", p.getFloat("acc", -1f).toDouble())
                 .put("err", p.getString("err", "") ?: "")
+                .put("lat", p.getFloat("lat", -999f).toDouble())
+                .put("lon", p.getFloat("lon", -999f).toDouble())
                 .toString()
         }
     }

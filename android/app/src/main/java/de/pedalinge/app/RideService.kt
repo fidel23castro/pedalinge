@@ -116,7 +116,8 @@ class RideService : Service(), LocationListener {
             if (dtH > 0 && d / dtH < MAX_KMH) km += d
         }
         last = l
-        p.edit().putString("km", km.toString()).apply()
+        p.edit().putString("km", km.toString())
+            .putFloat("lat", l.latitude.toFloat()).putFloat("lon", l.longitude.toFloat()).apply()
     }
 
     override fun onProviderDisabled(provider: String) {
