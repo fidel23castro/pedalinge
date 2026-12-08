@@ -1,6 +1,6 @@
-// Pedal Pals Service Worker – v0.22 – 2026-12-08
+// Pedal Pals Service Worker – v0.23 – 2026-12-08
 // Bei jedem Update VERSION hochzählen, dann holen sich alle Geräte die neue Fassung.
-const VERSION = 'pedalinge-v0.22';
+const VERSION = 'pedalinge-v0.23';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   // Seite: erst Netz (immer neueste Version), offline aus dem Cache
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req, { cache: 'no-store' }).then(res => {
         const copy = res.clone();
         caches.open(VERSION).then(c => c.put('./index.html', copy));
         return res;
@@ -30,6 +30,8 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+  // Versionsdatei nie aus dem Cache
+  if (new URL(req.url).pathname.endsWith('version.json')) return;
   // Rest: Cache zuerst
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
 });
