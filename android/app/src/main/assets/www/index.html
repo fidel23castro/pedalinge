@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedal Pals v0.15 – 2026-12-08 – Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.16 – 2026-12-08 – schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -52,7 +52,8 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line
 .hd{background:linear-gradient(var(--sky),var(--sky2));position:relative;overflow:hidden}
 .hd .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;padding-top:calc(18px + env(safe-area-inset-top));min-height:190px}
 .live{font:800 clamp(56px,16vw,84px)/1 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}.live small{font-size:.35em;margin-left:4px}
-details.card summary{cursor:pointer;min-height:32px;list-style-position:inside}
+details.card{display:block}details.card summary{cursor:pointer;min-height:32px;list-style-position:inside;padding:4px 0}
+.inf{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}.inf span{white-space:nowrap;color:var(--mute)}.inf b{text-align:right}
 .brand{font-size:15px;font-weight:800;color:var(--mute)}
 .kmv{font-family:'Baloo 2';font-weight:800;font-size:clamp(44px,11vw,64px);line-height:1;white-space:nowrap}
 .kmv small{font-size:.4em;margin-left:4px}
@@ -63,7 +64,7 @@ details.card summary{cursor:pointer;min-height:32px;list-style-position:inside}
 <header class="hd">
   <div class="wrap">
     <div>
-      <div class="brand">Pedal Pals · v0.15</div>
+      <div class="brand">Pedal Pals · v0.16</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -268,11 +269,11 @@ const COV={blitz:'pflanze1',wasser:'wind1',pflanze:'stein1',wind:'wasser1',stein
 const learnset=id=>{const t=SP[id].t;return[{a:'tackle',lv:1,c:0},{a:t+'1',lv:1,c:0},{a:'rest',lv:3,c:1},{a:'turbo',lv:4,c:2},{a:t+'2',lv:6,c:2},{a:COV[t],lv:8,c:2},{a:'chain',lv:10,c:3}]};
 
 const AR=[
- {n:'Watt-Arena',a:0,bi:0,ti:0,tr:'Kapitänin Ebbe',b:'Watt-Orden',c:'#2b8fe0',team:[['schlicki',3],['pfuetz',4]]},
- {n:'Moor-Arena',a:2,bi:1,ti:1,tr:'Gärtner Bolle',b:'Moor-Orden',c:'#3f9a4a',team:[['knospi',6],['moos',7]]},
- {n:'Deich-Arena',a:1,bi:2,ti:2,tr:'Deichgräfin Hilde',b:'Deich-Orden',c:'#3fa9c0',team:[['boee',9],['kiesel',9],['moewli',10]]},
- {n:'Leuchtturm-Arena',a:5,bi:4,ti:4,tr:'Wärter Jens',b:'Leuchtturm-Orden',c:'#e0a000',team:[['zappi',12],['funkel',13],['leuchti',14]]},
- {n:'Meister-Arena',a:4,bi:3,ti:3,tr:'Champion Rückenwind',b:'Meister-Orden',c:'#c0392b',team:[['deichbaer',17],['moewli',17],['pfuetz',18]]}
+ {n:'Watt-Arena',a:0,bi:0,ti:0,tr:'Kapitänin Ebbe',b:'Watt-Orden',c:'#2b8fe0',team:[['schlicki',6],['pfuetz',8]]},
+ {n:'Moor-Arena',a:2,bi:1,ti:1,tr:'Gärtner Bolle',b:'Moor-Orden',c:'#3f9a4a',team:[['knospi',11],['boee',11],['moos',13]]},
+ {n:'Deich-Arena',a:1,bi:2,ti:2,tr:'Deichgräfin Hilde',b:'Deich-Orden',c:'#3fa9c0',team:[['boee',15],['kiesel',15],['moewli',17]]},
+ {n:'Leuchtturm-Arena',a:5,bi:4,ti:4,tr:'Wärter Jens',b:'Leuchtturm-Orden',c:'#e0a000',team:[['zappi',19],['funkel',20],['leuchti',22]]},
+ {n:'Meister-Arena',a:4,bi:3,ti:3,tr:'Champion Rückenwind',b:'Meister-Orden',c:'#c0392b',team:[['deichbaer',26],['moewli',26],['pfuetz',27],['moos',28]]}
 ];
 
 const KEY='pedalinge_v1';
@@ -362,7 +363,7 @@ function startBattle(ai){
   name='Radler Tom';title='Übungskampf';var bg=3,ti=5;
  }else{
   const a=AR[ai];name=a.tr;title=a.n;var bg=a.a,ti=a.ti;
-  foes=a.team.map(([s0,lv])=>{const sp=evolveTo(s0,lv),q=Math.floor(lv/5);return mkB(sp,lv,{hp:q,atk:q,def:q},enemyAtt(sp,lv))});
+  foes=a.team.map(([s0,lv])=>{const sp=evolveTo(s0,lv),q=Math.floor(lv/3);return mkB(sp,lv,{hp:q,atk:q,def:q},enemyAtt(sp,lv))});
  }
  const me0=t.map(m=>mkB(m.sp,m.lv,m.bo,m.active.slice(),m));
  ui.B={ai,bg,ti,name,title,foes,me:me0,fi:0,mi:0,over:0,busy:0,skip:0,lines:[`${name} fordert dich heraus!`,`${name} schickt ${SP[foes[0].sp].n} (Lv ${foes[0].lv}).`],d:{mi:0,fi:0,mh:me0[0].hp,fh:foes[0].hp}};
@@ -382,7 +383,9 @@ function act(u,t,key,who,side){
 function turn(i){
  const B=ui.B;if(B.over||B.busy)return;
  const me=B.me[B.mi],fo=B.foes[B.fi],ev=[];
- const fa=fo.hp<fo.st.hp*.3&&fo.att.includes('rest')&&Math.random()<.5?'rest':fo.att[Math.floor(Math.random()*fo.att.length)];
+ const val=k=>{const A=ATT[k];return A.heal?(fo.hp<fo.st.hp*.35?999:0):A.p*(A.acc||.97)*mult(A.t,SP[me.sp].t)*(A.t===SP[fo.sp].t?1.25:1)};
+ const best=fo.att.slice().sort((x,y)=>val(y)-val(x))[0];
+ const fa=Math.random()<(B.ai==='p'?.45:.7)?best:fo.att[Math.floor(Math.random()*fo.att.length)];
  const order=me.st.spd>=fo.st.spd?[[me,fo,me.att[i],'','m'],[fo,me,fa,'Gegn. ','f']]:[[fo,me,fa,'Gegn. ','f'],[me,fo,me.att[i],'','m']];
  for(const [u,t,k,w,sd] of order){if(u.hp<=0||t.hp<=0)continue;ev.push(snap(B,act(u,t,k,w,sd)))}
  if(fo.hp<=0){ev.push(snap(B,{t:`Gegn. ${SP[fo.sp].n} ist erschöpft!`,faint:'f'}));B.fi++;
@@ -515,9 +518,9 @@ function vRide(){
  return `<section class="sec"><h2>Fahrt</h2><p class="lead">Jeder Kilometer landet auf deinem Guthaben. Lange Fahrten bringen Eier.</p><div class="card c">${live}</div></section>
  <section class="sec"><details class="card"><summary><b>Fahrt ohne GPS nachtragen</b></summary><form id="rf" class="row" style="margin-top:10px"><label for="rkm" class="mute" style="width:100%">Gefahrene Strecke in km</label><input id="rkm" type="number" inputmode="decimal" step="0.1" min="0.1" max="500" placeholder="12,5"><button type="submit">Eintragen</button></form>
  <div class="row" style="margin-top:10px"><span class="mute">Testmodus:</span>${[8,12,18,25].map(k=>`<button class="ghost" data-a="test" data-v="${k}">+${k} km</button>`).join('')}</div></details></section>
- <section class="sec"><h2>Eier finden</h2><div class="card"><div class="att"><span>Ab 5 km</span><b>Chance auf ein Ei (5 km ≈ 35 %, 8 km ≈ 57 %, 12 km ≈ 86 %)</b></div><div class="att"><span>Ab 8 km</span><b>Seltene Eier möglich</b></div><div class="att"><span>Ab 15 km</span><b>Legendäre Eier möglich</b></div><div class="att"><span>Ab 20 km / 35 km</span><b>+1 / +2 Eier sicher</b></div><div class="att" style="border:0"><span>Nest</span><b>Platz für 6 Eier</b></div></div></section>
+ <section class="sec"><h2>Eier finden</h2><div class="card"><div class="inf"><span>Ab 5 km</span><b>Chance auf ein Ei<br><small class="mute" style="font-weight:700">8 km ≈ 57 % · 12 km ≈ 86 %</small></b></div><div class="inf"><span>Ab 8 km</span><b>Seltene Eier möglich</b></div><div class="inf"><span>Ab 15 km</span><b>Legendäre Eier möglich</b></div><div class="inf"><span>Ab 20 / 35 km</span><b>+1 / +2 Eier sicher</b></div><div class="inf" style="border:0"><span>Nest</span><b>Platz für 6 Eier</b></div></div></section>
  <section class="sec"><h2>Bisherige Fahrten</h2>${S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.g?' <span class="chip" style="--tc:#3f9a4a">GPS</span>':''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt eingetragen.</div>`}</section>
- <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.15 · 08.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
+ <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.16 · 08.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
 }
 
 /* Lade-Bildschirm und Einführung für neue Spieler */
