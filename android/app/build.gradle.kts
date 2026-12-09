@@ -5,15 +5,15 @@ plugins {
 
 android {
     namespace = "de.pedalinge.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "de.pedalinge.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // Bei jedem Update beide Werte erhöhen
-        versionCode = 23
-        versionName = "0.23"
+        versionCode = 24
+        versionName = "0.24"
     }
 
     // Signatur-Schlüssel kommt nur beim automatischen Bau auf GitHub aus den Secrets

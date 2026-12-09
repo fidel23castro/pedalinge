@@ -25,7 +25,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
 
       - name: Signatur-Schlüssel bereitstellen
         env:
@@ -39,10 +39,12 @@ jobs:
         env:
           PP_KEYSTORE: ${{ runner.temp }}/pedalpals.keystore
           PP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease bundleRelease --no-daemon --stacktrace
 
       - name: APK umbenennen
-        run: cp android/app/build/outputs/apk/release/app-release.apk PedalPals.apk
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk PedalPals.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab PedalPals.aab
 
       - uses: softprops/action-gh-release@v2
         with:
@@ -50,6 +52,9 @@ jobs:
           name: Pedal Pals – App (neuester Build)
           body: |
             Neueste Android-App. Auf dem Handy öffnen, PedalPals.apk antippen und installieren.
+            PedalPals.aab ist die Datei für den Google Play Store.
             Stand: ${{ github.sha }}
-          files: PedalPals.apk
+          files: |
+            PedalPals.apk
+            PedalPals.aab
           make_latest: true

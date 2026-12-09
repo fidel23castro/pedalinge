@@ -162,12 +162,11 @@ class MainActivity : ComponentActivity() {
         prefs.edit().putBoolean("askedBattery", true).apply()
         AlertDialog.Builder(this)
             .setTitle("Akku-Optimierung")
-            .setMessage("Damit die Fahrt auch bei ausgeschaltetem Bildschirm sicher weiter aufgezeichnet wird, nimm Pedal Pals bitte von der Akku-Optimierung aus.")
+            .setMessage("Damit die Fahrt auch bei ausgeschaltetem Bildschirm sicher weiter aufgezeichnet wird, nimm Pedal Pals bitte von der Akku-Optimierung aus: In der folgenden Liste „Alle Apps“ wählen, Pedal Pals suchen und „Nicht optimieren“ einstellen.")
             .setPositiveButton("Einstellen") { _, _ ->
                 runCatching {
-                    @SuppressLint("BatteryLife")
-                    val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
-                    startActivity(i)
+                    // Play-Store-konform: nur die Einstellungsliste öffnen, keine Sonderberechtigung
+                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                 }
             }
             .setNegativeButton("Später", null)
