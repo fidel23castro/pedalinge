@@ -4,7 +4,7 @@
 Pedal Pals
 
 ## Kurzbeschreibung (max. 80 Zeichen)
-Radle echte Kilometer, brüte Monster aus und hol dir alle Arena-Orden!
+Radle echte Kilometer, brüte Monster aus und hol dir alle Arena-Wimpel!
 
 ## Ausführliche Beschreibung (max. 4000 Zeichen)
 Bei Pedal Pals sind deine Fahrrad-Kilometer die Währung. Jede Tour bringt dein Monster-Team weiter.
@@ -22,7 +22,7 @@ Auf längeren Touren liegen Eier am Wegrand – normale, seltene und legendäre.
 Kilometer werden zu Erfahrung. Mit jedem Level gibt es Fähigkeitspunkte für stärkere Werte und neue Attacken. Ab einem bestimmten Level entwickeln sich deine Pals in stärkere Formen.
 
 🏆 ARENEN & ORDEN
-Stell ein Team aus bis zu drei Pals zusammen und tritt in fünf Arenen gegen Trainer an – vom Watt bis zum Leuchtturm. Typ-Vorteile entscheiden: Wasser schlägt Stein, Pflanze schlägt Wasser, Blitz schlägt Wasser und Wind.
+Stell ein Team aus bis zu drei Pals zusammen und tritt in fünf Arenen gegen Trainer an und sammle Wimpel – vom Watt bis zum Leuchtturm. Typ-Vorteile entscheiden: Wasser schlägt Stein, Pflanze schlägt Wasser, Blitz schlägt Wasser und Wind.
 
 ⚙️ PASST SICH DIR AN
 Gib beim Start an, wie weit du normalerweise fährst. Danach richten sich die Preise für Eier und Training. Drei Schwierigkeitsstufen.
