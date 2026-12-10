@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedal Pals v0.30 – 2026-12-10 – Grafiken von Gemini: Würfelseiten, Wimpel, Ei-Stufen, mythische Eier, Kopfbild Tag/Nacht, Symbole · v0.28: neues Kampfsystem: Würfelduell · v0.27: Orden heißen jetzt Wimpel · v0.26: Fahrt zuerst im Menü, Infos beim Antippen eines Pals · v0.25: Pals freilassen gegen km · v0.24: neue Bilder für Funkel, Zappi und ihre Entwicklungen · v0.23: automatische Update-Prüfung beim Start · v0.22: eigene Bilder für 7 mythische Pals · v0.21: Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.31 – 2026-12-10 – Fußzeile nennt Gemini · v0.30: Grafiken von Gemini: Würfelseiten, Wimpel, Ei-Stufen, mythische Eier, Kopfbild Tag/Nacht, Symbole · v0.28: neues Kampfsystem: Würfelduell · v0.27: Orden heißen jetzt Wimpel · v0.26: Fahrt zuerst im Menü, Infos beim Antippen eines Pals · v0.25: Pals freilassen gegen km · v0.24: neue Bilder für Funkel, Zappi und ihre Entwicklungen · v0.23: automatische Update-Prüfung beim Start · v0.22: eigene Bilder für 7 mythische Pals · v0.21: Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -67,7 +67,7 @@ details.card{display:block}details.card summary{cursor:pointer;min-height:32px;l
 <header class="hd" id="hd">
   <div class="wrap">
     <div>
-      <div class="brand">Pedal Pals · v0.30</div>
+      <div class="brand">Pedal Pals · v0.31</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -673,7 +673,7 @@ function vRide(){
  <section class="sec"><h2>${gi('wetter')}Mythische Eier</h2><div class="card">${Object.values(MYTH).map(m=>`<div class="inf"><span style="white-space:normal">${m.n}</span><b>${S.seen.includes(m.sp)?SP[m.sp].n:'???'}</b></div>`).join('')}<p class="note">Nur bei GPS-Fahrten ab ${fk(5*F())} km, Chance je passender Bedingung 25 %. Fürs Wetter wird am Ende der Fahrt der ungefähre Ort (auf ca. 1 km gerundet) an Open-Meteo geschickt.${S.lastWx?` Letztes Wetter: ${S.lastWx.t} °C, Wind ${S.lastWx.ws} km/h.`:''}</p></div></section>
  <section class="sec"><h2>${gi('zahnrad')}Einstellungen</h2><div class="card">${cfgForm()}<button data-a="cfgsave">Speichern</button><p class="note">Gilt für neue Eier, Training und Arenen. Eier im Nest behalten ihren Preis.</p></div></section>
  <section class="sec"><h2>${gi('uhr')}Bisherige Fahrten</h2>${S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.g?' <span class="chip" style="--tc:#3f9a4a">GPS</span>':''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt eingetragen.</div>`}</section>
- <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.30 · 10.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
+ <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.31 · 10.12.2026 · Grafiken: Kenney (CC0), KI-generiert mit Gemini${NAT?' · Android':''}</p></section>`;
 }
 
 /* Lade-Bildschirm und Einführung für neue Spieler */
@@ -768,7 +768,7 @@ document.addEventListener('click',e=>{
 render();
 {const sp=$('splash');if(sp){setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(300,1400-performance.now()))}}
 /* Update-Prüfung: beim Start und beim Zurückkehren in die App */
-const APP_VER='0.30';
+const APP_VER='0.31';
 const vnum=v=>String(v).split('.').reduce((a,x)=>a*1000+(+x||0),0);
 let lastChk=0;
 async function checkUpdate(){
