@@ -46,6 +46,7 @@ class RideService : Service(), LocationListener {
     private lateinit var lm: LocationManager
     private var last: Location? = null
     private var km = 0.0
+    private var vmax = 0.0
     private var t0 = 0L
     private var wakeLock: PowerManager.WakeLock? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -66,6 +67,7 @@ class RideService : Service(), LocationListener {
         }
         km = p.getString("km", "0")?.toDoubleOrNull() ?: 0.0
         t0 = p.getLong("t0", System.currentTimeMillis())
+        vmax = p.getFloat("vmax", 0f).toDouble()
 
         createChannel()
         ServiceCompat.startForeground(
@@ -113,10 +115,14 @@ class RideService : Service(), LocationListener {
             val d = prev.distanceTo(l) / 1000.0
             if (d < MIN_STEP_KM) return
             val dtH = (l.time - prev.time) / 3_600_000.0
-            if (dtH > 0 && d / dtH < MAX_KMH) km += d
+            if (dtH > 0 && d / dtH < MAX_KMH) {
+                km += d
+                val v = if (l.hasSpeed()) l.speed * 3.6 else d / dtH
+                if (v < MAX_KMH && v > vmax) vmax = v
+            }
         }
         last = l
-        p.edit().putString("km", km.toString())
+        p.edit().putString("km", km.toString()).putFloat("vmax", vmax.toFloat())
             .putFloat("lat", l.latitude.toFloat()).putFloat("lon", l.longitude.toFloat()).apply()
     }
 
