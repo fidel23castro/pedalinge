@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedal Pals v0.27 – 2026-12-10 – Orden heißen jetzt Wimpel · v0.26: Fahrt zuerst im Menü, Infos beim Antippen eines Pals · v0.25: Pals freilassen gegen km · v0.24: neue Bilder für Funkel, Zappi und ihre Entwicklungen · v0.23: automatische Update-Prüfung beim Start · v0.22: eigene Bilder für 7 mythische Pals · v0.21: Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.28 – 2026-12-10 – neues Kampfsystem: Würfelduell · v0.27: Orden heißen jetzt Wimpel · v0.26: Fahrt zuerst im Menü, Infos beim Antippen eines Pals · v0.25: Pals freilassen gegen km · v0.24: neue Bilder für Funkel, Zappi und ihre Entwicklungen · v0.23: automatische Update-Prüfung beim Start · v0.22: eigene Bilder für 7 mythische Pals · v0.21: Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -69,7 +69,7 @@ details.card{display:block}details.card summary{cursor:pointer;min-height:32px;l
   <svg class="land" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52Q90 36 200 46T400 18V72H0Z" fill="var(--grass2)"/><path d="M0 62Q120 50 230 58T400 40V72H0Z" fill="var(--grass)"/></svg>
   <div class="wrap">
     <div>
-      <div class="brand">Pedal Pals · v0.27</div>
+      <div class="brand">Pedal Pals · v0.28</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -213,6 +213,11 @@ nav button .nic{width:52px;height:52px;padding:9px 9px 12px;object-fit:contain;b
 nav button.on .nic{background:var(--RY) center/contain no-repeat}
 nav button:active .nic{transform:translateY(2px)}
 .tap{cursor:pointer;transition:transform .1s}.tap:active{transform:scale(.94)}.who.tap:active{transform:translateX(-50%) scale(.94)}
+.dice{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.die,button.die{width:54px;height:54px;min-height:0;padding:2px;margin:0;border:2px solid var(--line);border-image:none!important;border-radius:12px;background:#fff;color:#1d2433;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 4px 0 rgba(0,0,0,.18);filter:none;text-shadow:none;font:800 12px/1.1 Nunito,sans-serif;transition:transform .12s}
+.die small{font-size:11px;font-weight:800}.die .fi{width:26px;height:26px;object-fit:contain}.die.q{font-size:22px;color:#8a93a6;background:var(--card)}
+button.die.held{transform:translateY(-6px);box-shadow:0 0 0 3px var(--acc),0 8px 0 rgba(0,0,0,.18)}
+.dice.sm .die{width:40px;height:40px;box-shadow:0 2px 0 rgba(0,0,0,.15)}.dice.sm .die small{font-size:9px}.dice.sm .die .fi{width:18px;height:18px}
 .ico{width:18px;height:18px;vertical-align:-3px;margin-right:4px;opacity:.7}
 </style>
 <main><div class="wrap" id="app"></div></main>
@@ -459,8 +464,39 @@ async function mythCheck(km,pos){
   }
  }
 }
-function mkB(sp,lv,bo,att,ref){const st=stat(sp,lv,bo);return{sp,lv,st,hp:st.hp,att,ref}}
-function enemyAtt(sp,lv){return learnset(sp).filter(x=>x.lv<=lv).map(x=>x.a).slice(-4)}
+/* Würfelduell: jeder Pal hat eigene Würfel, Fähigkeitspunkte verbessern sie */
+const FN={atk:'Hieb',atk2:'2× Hieb',def:'Schild',typ:'Typ',heart:'Heilen',star:'Joker',blank:'–'};
+const UPG=['Grundwürfel','Typ-Würfel','Herzseite','Doppelschlag','Extrawürfel','Glücksstern','Kettenreaktion'];
+const UPGD=['5 Würfel: 2× Hieb, Schild, 2× Typ, leer','Typ-Seiten zählen für Kombos','Die leere Seite heilt 10 % KP','2 Würfel bekommen eine Doppel-Hieb-Seite','Du würfelst mit 6 statt 5 Würfeln','Ein Würfel bekommt einen Joker','Kombos machen doppelten statt 1,5-fachen Schaden'];
+function diceOf(sp,known){
+ const ls=learnset(sp).map(x=>x.a),has=i=>known.includes(ls[i]),n=5+(has(4)?1:0),d=[];
+ for(let i=0;i<n;i++){const f=['atk','atk','def','typ','typ',has(2)?'heart':'blank'];if(has(3)&&i<2)f[0]='atk2';if(has(5)&&i===0)f[2]='star';d.push(f)}
+ return{d,chain:has(6)};
+}
+const roll=f=>f[Math.floor(Math.random()*6)];
+function scoreDice(faces,u,t){
+ const c=k=>faces.filter(x=>x===k).length;
+ let atk=c('atk')+2*c('atk2'),typ=c('typ'),combo=false;const star=c('star');
+ if(typ+star>=3){typ+=star;combo=true}else atk+=star;
+ const unit=u.st.atk*.22,m=mult(SP[u.sp].t,SP[t.sp].t);
+ const typD=combo?typ*unit*(u.dice.chain?2:1.5)*m:typ*unit*.5;
+ return{raw:atk*unit+typD,shield:c('def')*u.st.def*.25,heal:c('heart')*u.st.hp*.1,combo,m,atk,typ};
+}
+function aiKeep(f,smart){
+ const typ=f.filter(x=>x==='typ'||x==='star').length;
+ return f.map(x=>x==='atk2'||x==='star'||x==='heart'||(x==='typ'&&typ>=2&&smart)||(x==='atk'&&(typ<2||!smart))||(x==='def'&&Math.random()<.35));
+}
+const newRound=()=>({phase:'start',my:[],hold:[],rr:2,foe:null});
+function face(f,t){
+ if(f==='atk')return `${ic('swords','fi')}<small>Hieb</small>`;
+ if(f==='atk2')return `${ic('swords','fi')}<small>2× Hieb</small>`;
+ if(f==='star')return `${ic('star','fi')}<small>Joker</small>`;
+ if(f==='typ')return `<small style="color:#fff">${TN[t]}</small>`;
+ return `<small>${FN[f]}</small>`;
+}
+const dieCls=(f,t)=>f==='typ'?` style="background:${TC[t]};border-color:${TC[t]}"`:f==='heart'?' style="background:#ffd6e2"':f==='def'?' style="background:#dfe9f5"':'';
+function mkB(sp,lv,bo,known,ref){const st=stat(sp,lv,bo);return{sp,lv,st,hp:st.hp,known,dice:diceOf(sp,known),ref}}
+function enemyAtt(sp,lv){return learnset(sp).filter(x=>x.lv<=lv).map(x=>x.a)}
 function startBattle(ai){
  const t=team();if(!t.length){toast('Erst ein Monster schlüpfen lassen');return}
  let foes,name,title;
@@ -475,34 +511,39 @@ function startBattle(ai){
   const a=AR[ai];name=a.tr;title=a.n;var bg=a.a,ti=a.ti;
   foes=a.team.map(([s0,l0])=>{const lv=arLv(l0),sp=evolveTo(s0,lv),q=Math.floor(lv/D().q);return mkB(sp,lv,{hp:q,atk:q,def:q},enemyAtt(sp,lv))});
  }
- const me0=t.map(m=>mkB(m.sp,m.lv,m.bo,m.active.slice(),m));
- ui.B={ai,bg,ti,name,title,foes,me:me0,fi:0,mi:0,over:0,busy:0,skip:0,lines:[`${name} fordert dich heraus!`,`${name} schickt ${SP[foes[0].sp].n} (Lv ${foes[0].lv}).`],d:{mi:0,fi:0,mh:me0[0].hp,fh:foes[0].hp}};
+ const me0=t.map(m=>mkB(m.sp,m.lv,m.bo,m.known.slice(),m));
+ ui.B={ai,bg,ti,name,title,foes,me:me0,r:newRound(),fi:0,mi:0,over:0,busy:0,skip:0,lines:[`${name} fordert dich heraus!`,`${name} schickt ${SP[foes[0].sp].n} (Lv ${foes[0].lv}).`],d:{mi:0,fi:0,mh:me0[0].hp,fh:foes[0].hp}};
  render();
 }
 const snap=(B,o)=>{const mi=Math.min(B.mi,B.me.length-1),fi=Math.min(B.fi,B.foes.length-1);return Object.assign({mi,fi,mh:B.me[mi].hp,fh:B.foes[fi].hp},o)};
-function act(u,t,key,who,side){
- const A=ATT[key],un=`${who}${SP[u.sp].n}`,other=side==='m'?'f':'m';
- if(A.heal){const h=Math.round(u.st.hp*A.heal);u.hp=Math.min(u.st.hp,u.hp+h);return{t:`${un} verschnauft und heilt ${h} KP.`,atk:side,heal:side}}
- if(Math.random()>(A.acc||.97))return{t:`${un} setzt ${A.n} ein … daneben!`,atk:side,miss:other};
- const m=mult(A.t,SP[t.sp].t),stab=A.t===SP[u.sp].t?1.25:1;
- const base=((2*u.lv/5+2)*A.p*u.st.atk/t.st.def)/12+2;
- const dmg=Math.max(1,Math.round(base*stab*m*(.85+Math.random()*.15)));
+function hitDice(u,t,sc,tsc,who,side){
+ const other=side==='m'?'f':'m',un=`${who}${SP[u.sp].n}`;
+ const dmg=Math.max(0,Math.round(sc.raw-tsc.shield)),blk=Math.round(Math.min(sc.raw,tsc.shield));
+ const parts=[];if(sc.atk)parts.push(`${sc.atk}× Hieb`);if(sc.typ)parts.push(sc.combo?`${TN[SP[u.sp].t]}-Kombo (${sc.typ})`:`${sc.typ}× Typ`);
+ const what=parts.join(' + ')||'nichts';
+ if(dmg<=0)return{t:`${un}: ${what} – komplett geblockt!`,atk:side,miss:other};
  t.hp=Math.max(0,t.hp-dmg);
- return{t:`${un} setzt ${A.n} ein: ${dmg} Schaden.${m>1?' Sehr effektiv!':m<1?' Nicht sehr effektiv …':''}`,atk:side,hit:other,dmg,eff:m};
+ return{t:`${un}: ${what} → ${dmg} Schaden${blk>0?` (${blk} geblockt)`:''}.${sc.combo&&sc.m>1?' Sehr effektiv!':sc.combo&&sc.m<1?' Nicht sehr effektiv …':''}`,atk:side,hit:other,dmg,eff:sc.combo?sc.m:1};
 }
-function turn(i){
- const B=ui.B;if(B.over||B.busy)return;
+function turn(){
+ const B=ui.B;if(B.over||B.busy||B.r.phase!=='hold')return;
  const me=B.me[B.mi],fo=B.foes[B.fi],ev=[];
- const val=k=>{const A=ATT[k];return A.heal?(fo.hp<fo.st.hp*.35?999:0):A.p*(A.acc||.97)*mult(A.t,SP[me.sp].t)*(A.t===SP[fo.sp].t?1.25:1)};
- const best=fo.att.slice().sort((x,y)=>val(y)-val(x))[0];
- const fa=Math.random()<(B.ai==='p'?.45:D().ai)?best:fo.att[Math.floor(Math.random()*fo.att.length)];
- const order=me.st.spd>=fo.st.spd?[[me,fo,me.att[i],'','m'],[fo,me,fa,'Gegn. ','f']]:[[fo,me,fa,'Gegn. ','f'],[me,fo,me.att[i],'','m']];
- for(const [u,t,k,w,sd] of order){if(u.hp<=0||t.hp<=0)continue;ev.push(snap(B,act(u,t,k,w,sd)))}
+ const smart=Math.random()<(B.ai==='p'?.45:D().ai);
+ let f=fo.dice.d.map(roll);for(let k=0;k<2;k++){const keep=aiKeep(f,smart);f=f.map((x,i)=>keep[i]?x:roll(fo.dice.d[i]))}
+ const sm=scoreDice(B.r.my,me,fo),sf=scoreDice(f,fo,me);
+ B.lastFoe=f;
+ const order=me.st.spd>=fo.st.spd?[[me,fo,sm,sf,'','m'],[fo,me,sf,sm,'Gegn. ','f']]:[[fo,me,sf,sm,'Gegn. ','f'],[me,fo,sm,sf,'','m']];
+ for(const [u,t,sc,tsc,w,sd] of order){
+  if(u.hp<=0||t.hp<=0)continue;
+  ev.push(snap(B,hitDice(u,t,sc,tsc,w,sd)));
+  if(sc.heal>0&&u.hp>0){const h=Math.round(sc.heal);u.hp=Math.min(u.st.hp,u.hp+h);ev.push(snap(B,{t:`${w}${SP[u.sp].n} heilt ${h} KP.`,heal:sd}))}
+ }
  if(fo.hp<=0){ev.push(snap(B,{t:`Gegn. ${SP[fo.sp].n} ist erschöpft!`,faint:'f'}));B.fi++;
   if(B.fi>=B.foes.length)win(ev);else ev.push(snap(B,{t:`${B.name} schickt ${SP[B.foes[B.fi].sp].n} (Lv ${B.foes[B.fi].lv}).`,enter:'f'}))}
  if(!B.over&&me.hp<=0){ev.push(snap(B,{t:`${SP[me.sp].n} ist erschöpft!`,faint:'m'}));B.mi++;
   if(B.mi>=B.me.length){B.over=2;ev.push(snap(B,{t:'Dein Team ist erschöpft. Trainier weiter und versuch es nochmal!'}))}
   else ev.push(snap(B,{t:`Los, ${SP[B.me[B.mi].sp].n}!`,enter:'m'}))}
+ B.r=newRound();
  play(ev);
 }
 function win(ev){
@@ -545,9 +586,7 @@ function vDetail(m){
  ${sr('KP',st.hp,'hp')}${sr('Angriff',st.atk,'atk')}${sr('Verteidigung',st.def,'def')}${sr('Tempo',st.spd,'')}
  <p class="note">Ein Fähigkeitspunkt gibt +6 KP oder +2 Angriff oder +2 Verteidigung. Pro Level gibt es einen Punkt.</p></div></section>
  <section class="sec"><h2>Training</h2><p class="lead">Kilometer werden zu Erfahrung: 1 km = ${XPK()} EP.</p><div class="row"><button data-a="train" data-v="1" ${S.km<1?'disabled':''}>1 km · +${XPK()} EP</button><button data-a="train" data-v="5" ${S.km<5?'disabled':''}>5 km · +${5*XPK()} EP</button><button class="ghost" data-a="buysp" ${S.km<SPC()?'disabled':''}>${ic('star')}Fähigkeitspunkt kaufen · ${fk(SPC())} km</button></div></section>
- <section class="sec"><h2>Attacken</h2><p class="lead">Maximal 4 aktiv. Neue Attacken kosten Fähigkeitspunkte.</p><div class="card">${learnset(m.sp).map(x=>{const A=ATT[x.a],kn=m.known.includes(x.a),ac=m.active.includes(x.a);
-  const btn=kn?`<button class="${ac?'':'ghost'}" data-a="equip" data-v="${x.a}">${ac?'Aktiv':'Inaktiv'}</button>`:m.lv>=x.lv?`<button class="ghost" data-a="learn" data-v="${x.a}" ${m.pts<x.c?'disabled':''}>Lernen · ${x.c} FP</button>`:`<span class="mute">ab Lv ${x.lv}</span>`;
-  return `<div class="att"><div><b>${A.n}</b> ${chip(A.t)}<div class="mute">${A.heal?'Heilt 35 % KP':`Stärke ${A.p}${A.acc?` · ${Math.round(A.acc*100)} % Treffer`:''}`}</div></div>${btn}</div>`}).join('')}</div>
+ <section class="sec"><h2>Würfel</h2><p class="lead">Fähigkeitspunkte verbessern die Würfel deines Pals.</p><div class="card"><div class="dice" style="justify-content:flex-start">${diceOf(m.sp,m.known).d[0].map(f=>`<div class="die"${dieCls(f,SP[m.sp].t)}>${face(f,SP[m.sp].t)}</div>`).join('')}</div><p class="note">Seiten von Würfel 1 · insgesamt ${diceOf(m.sp,m.known).d.length} Würfel</p>${learnset(m.sp).map((x,i)=>{if(i<2)return '';const kn=m.known.includes(x.a);const btn=kn?`<span class="chip" style="--tc:#3f9a4a">Gelernt</span>`:m.lv>=x.lv?`<button class="ghost" data-a="learn" data-v="${x.a}" ${m.pts<x.c?'disabled':''}>Lernen · ${x.c} FP</button>`:`<span class="mute">ab Lv ${x.lv}</span>`;return `<div class="att"><div><b>${UPG[i]}</b><div class="mute">${UPGD[i]}</div></div>${btn}</div>`}).join('')}</div>
  <div class="row" style="margin-top:12px"><button class="ghost" data-a="team" data-v="${m.id}">${S.team.includes(m.id)?'★ Im Team – entfernen':'☆ Ins Team holen'}</button>${S.mons.length>1?`<button class="ghost" data-a="release" data-v="${m.id}">${ui.relArm===m.id?`Wirklich? Du bekommst ${fk(relKm(m))} km`:`Freilassen · +${fk(relKm(m))} km`}</button>`:''}</div>${S.mons.filter(x=>x.sp===m.sp||SP[x.sp].base===SP[m.sp].base&&SP[m.sp].base).length>1?`<p class="note">Du hast diese Art mehrfach. Freilassen gibt dir km zurück.</p>`:''}</section>`;
 }
 function vArena(){
@@ -572,7 +611,12 @@ function vBattle(){
   <div class="me ${cls('m')}"><div class="flip">${show(d.mh,'m')?mon(me.sp,130):''}</div>${pop('m')}</div>
   ${hpb(fo,d.fh,pf,'f')}${hpb(me,d.mh,pm,'m')}</div>
  <div class="blog" aria-live="polite">${B.lines.slice(-5).map(l=>`<p>${l}</p>`).join('')}</div>
- ${B.busy?`<div class="row"><button class="ghost" data-a="skip">Überspringen</button></div>`:B.over?`<div class="row"><button data-a="endb">${B.over===1?'Super – zurück zur Arena':'Zurück'}</button></div>`:`<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="mute">Was soll ${SP[me.sp].n} tun?</span><span>${dots(B.me,d.mi,d.mh)}</span></div><div class="moves">${me.att.map((k,i)=>`<button class="t-${ATT[k].t}" style="--tc:${TC[ATT[k].t]}" data-a="atk" data-v="${i}">${ATT[k].n}<small>${TN[ATT[k].t]} · ${ATT[k].heal?'Heilung':'Stärke '+ATT[k].p}</small></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="ghost" data-a="flee">Aufgeben</button></div>`}</section>`;
+ ${B.busy?`<div class="row"><button class="ghost" data-a="skip">Überspringen</button></div>`:B.over?`<div class="row"><button data-a="endb">${B.over===1?'Super – zurück zur Arena':'Zurück'}</button></div>`:`${B.lastFoe?`<div class="mute" style="font-size:13px">Letzter Wurf von ${SP[fo.sp].n}</div><div class="dice sm">${B.lastFoe.map(f=>`<div class="die"${dieCls(f,SP[fo.sp].t)}>${face(f,SP[fo.sp].t)}</div>`).join('')}</div>`:''}
+ <div class="row" style="justify-content:space-between;margin:10px 0 6px"><b>Würfel von ${SP[me.sp].n}</b><span>${dots(B.me,d.mi,d.mh)}</span></div>
+ <div class="dice">${B.r.phase==='start'?me.dice.d.map(()=>`<div class="die q">?</div>`).join(''):B.r.my.map((f,i)=>`<button class="die${B.r.hold[i]?' held':''}"${dieCls(f,SP[me.sp].t)} data-a="die" data-v="${i}">${face(f,SP[me.sp].t)}</button>`).join('')}</div>
+ <div class="row" style="justify-content:center;margin-top:10px">${B.r.phase==='start'?`<button data-a="roll">Würfeln</button>`:`<button class="ghost" data-a="roll" ${B.r.rr<1||B.r.hold.every(x=>x)?'disabled':''}>Nochmal (${B.r.rr})</button><button data-a="go">${ic('swords')}Los!</button>`}</div>
+ <p class="note" style="text-align:center">${B.r.phase==='hold'?'Tippe Würfel an, um sie zu behalten. Die anderen würfelst du neu.':'3× Typ-Symbol = Kombo mit Typ-Vorteil. Schilde blocken, Herzen heilen.'}</p>
+ <div class="row"><button class="ghost" data-a="flee">Aufgeben</button></div>`}</section>`;
 }
 /* GPS-Fahrt – im Browser per Geolocation, in der Android-App über den nativen Hintergrund-Dienst */
 let G=null;
@@ -631,7 +675,7 @@ function vRide(){
  <section class="sec"><h2>Mythische Eier</h2><div class="card">${Object.values(MYTH).map(m=>`<div class="inf"><span style="white-space:normal">${m.n}</span><b>${S.seen.includes(m.sp)?SP[m.sp].n:'???'}</b></div>`).join('')}<p class="note">Nur bei GPS-Fahrten ab ${fk(5*F())} km, Chance je passender Bedingung 25 %. Fürs Wetter wird am Ende der Fahrt der ungefähre Ort (auf ca. 1 km gerundet) an Open-Meteo geschickt.${S.lastWx?` Letztes Wetter: ${S.lastWx.t} °C, Wind ${S.lastWx.ws} km/h.`:''}</p></div></section>
  <section class="sec"><h2>Einstellungen</h2><div class="card">${cfgForm()}<button data-a="cfgsave">Speichern</button><p class="note">Gilt für neue Eier, Training und Arenen. Eier im Nest behalten ihren Preis.</p></div></section>
  <section class="sec"><h2>Bisherige Fahrten</h2>${S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.g?' <span class="chip" style="--tc:#3f9a4a">GPS</span>':''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt eingetragen.</div>`}</section>
- <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.27 · 10.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
+ <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.28 · 10.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
 }
 
 /* Lade-Bildschirm und Einführung für neue Spieler */
@@ -641,7 +685,7 @@ const INTRO=[
  {t:'Losfahren',p:'Starte im Tab „Fahrt“ die GPS-Aufzeichnung. Am Ende der Tour landen alle Kilometer auf deinem Guthaben.',img:()=>ic('bike','big')},
  {t:'Eier finden & ausbrüten',p:'Ab 5 km liegen manchmal Eier am Wegrand. Steck Kilometer hinein: Die Schale bekommt Risse, bis dein Pal schlüpft.',img:()=>egg({sp:'pfuetz',prog:3,need:5},112)},
  {t:'Trainieren',p:'Kilometer werden zu Erfahrung. Jedes Level bringt einen Fähigkeitspunkt. Ab Level 12 entwickeln sich deine Pals in stärkere Formen.',img:()=>mon('deichbaer',130)},
- {t:'Arenen & Wimpel',p:'Stell ein Team aus bis zu 3 Pals zusammen, fordere die Arena-Trainer heraus und hol dir alle 5 Wimpel.',img:()=>AR.slice(0,3).map(a=>badge(a,1,72)).join('')},
+ {t:'Arenen & Wimpel',p:'Im Würfelduell entscheiden Würfel, Typen und Werte. Fordere die Arena-Trainer heraus und hol dir alle 5 Wimpel.',img:()=>AR.slice(0,3).map(a=>badge(a,1,72)).join('')},
  {t:'Deine Touren',setup:1,p:'Wie weit fährst du normalerweise am Stück? Danach richten sich die km-Preise für Eier und Training.',img:()=>ic('speed','big')},
  {t:'Los geht’s!',p:'Such dir jetzt deinen ersten Begleiter aus. Tipp: Wasser schlägt Stein, Pflanze schlägt Wasser, Blitz schlägt Wasser und Wind.',img:()=>['funkel','pfuetz','moos'].map(k=>egg({sp:k,prog:0,need:1},76)).join('')}
 ];
@@ -701,10 +745,14 @@ document.addEventListener('click',e=>{
  else if(a==='train'){const m=findM(ui.sel),k=+v;if(!m||S.km<k)return;S.km=r1(S.km-k);const up=addXp(m,k*XPK());toast(up?(canEvo(m)?`✨ ${SP[m.sp].n} kann sich entwickeln!`:`${SP[m.sp].n} ist jetzt Lv ${m.lv}! +${up} FP`):`+${k*XPK()} EP`)}
  else if(a==='buysp'){const m=findM(ui.sel);if(!m||S.km<SPC())return;S.km=r1(S.km-SPC());m.pts++;toast('+1 Fähigkeitspunkt')}
  else if(a==='stat'){const m=findM(ui.sel);if(!m||m.pts<1)return;m.pts--;m.bo[v]++}
- else if(a==='learn'){const m=findM(ui.sel),x=learnset(m.sp).find(q=>q.a===v);if(!m||!x||m.pts<x.c||m.lv<x.lv)return;m.pts-=x.c;m.known.push(v);if(m.active.length<4)m.active.push(v);toast(`${SP[m.sp].n} lernt ${ATT[v].n}!`)}
+ else if(a==='learn'){const m=findM(ui.sel),x=learnset(m.sp).find(q=>q.a===v);if(!m||!x||m.pts<x.c||m.lv<x.lv)return;m.pts-=x.c;m.known.push(v);if(m.active.length<4)m.active.push(v);toast(`${SP[m.sp].n}: ${UPG[learnset(m.sp).findIndex(q=>q.a===v)]} gelernt!`)}
  else if(a==='equip'){const m=findM(ui.sel);if(m.active.includes(v)){if(m.active.length<=1){toast('Mindestens eine Attacke aktiv');return}m.active=m.active.filter(x=>x!==v)}else{if(m.active.length>=4){toast('Schon 4 aktiv – erst eine abwählen');return}m.active.push(v)}}
  else if(a==='fight'){startBattle(v==='p'?'p':+v);window.scrollTo(0,0);return}
- else if(a==='atk'){turn(+v);return}
+ else if(a==='roll'){const B=ui.B;if(!B||B.busy||B.over)return;const dd=B.me[B.mi].dice.d;
+  if(B.r.phase==='start'){B.r.my=dd.map(roll);B.r.hold=dd.map(()=>false);B.r.phase='hold'}
+  else if(B.r.rr>0){B.r.my=B.r.my.map((x,i)=>B.r.hold[i]?x:roll(dd[i]));B.r.rr--}}
+ else if(a==='die'){const B=ui.B;if(B&&B.r.phase==='hold')B.r.hold[+v]=!B.r.hold[+v]}
+ else if(a==='go'){turn();return}
  else if(a==='flee'){ui.B.over=2;ui.B.lines.push('Du gibst auf.')}
  else if(a==='anim')S.anim=!S.anim;
  else if(a==='skip'){if(ui.B)ui.B.skip=1;return}
@@ -721,7 +769,7 @@ document.addEventListener('click',e=>{
 render();
 {const sp=$('splash');if(sp){setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(300,1400-performance.now()))}}
 /* Update-Prüfung: beim Start und beim Zurückkehren in die App */
-const APP_VER='0.27';
+const APP_VER='0.28';
 const vnum=v=>String(v).split('.').reduce((a,x)=>a*1000+(+x||0),0);
 let lastChk=0;
 async function checkUpdate(){
