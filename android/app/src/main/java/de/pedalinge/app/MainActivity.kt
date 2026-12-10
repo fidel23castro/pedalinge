@@ -139,7 +139,7 @@ class MainActivity : ComponentActivity() {
         val p = RideService.prefs(this)
         // Fahrt sofort als aktiv markieren, damit die Oberfläche den Zustand sieht
         if (!p.getBoolean("active", false)) {
-            p.edit().putBoolean("active", true).putString("km", "0").putFloat("vmax", 0f)
+            p.edit().putBoolean("active", true).putString("km", "0").putFloat("vmax", 0f).putString("splits", "")
                 .putLong("t0", System.currentTimeMillis()).putFloat("acc", -1f)
                 .putString("err", "Suche GPS-Signal …").apply()
         }
@@ -199,6 +199,7 @@ class MainActivity : ComponentActivity() {
                 .put("km", p.getString("km", "0")?.toDoubleOrNull() ?: 0.0)
                 .put("t0", p.getLong("t0", 0L))
                 .put("vmax", p.getFloat("vmax", 0f).toDouble())
+                .put("splits", p.getString("splits", "") ?: "")
                 .put("acc", p.getFloat("acc", -1f).toDouble())
                 .put("err", p.getString("err", "") ?: "")
                 .put("lat", p.getFloat("lat", -999f).toDouble())

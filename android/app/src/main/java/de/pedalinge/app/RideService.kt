@@ -53,6 +53,13 @@ class RideService : Service(), LocationListener {
     private val ticker = object : Runnable {
         override fun run() {
             updateNotification()
+            // jede Minute den km-Stand merken (für den Tempo-Verlauf)
+            val p = prefs(this@RideService)
+            val sp = p.getString("splits", "") ?: ""
+            val n = if (sp.isEmpty()) 0 else sp.count { it == ',' } + 1
+            if (System.currentTimeMillis() - t0 >= (n + 1) * 60_000L && n < 600) {
+                p.edit().putString("splits", (if (sp.isEmpty()) "" else "$sp,") + String.format(Locale.US, "%.3f", km)).apply()
+            }
             handler.postDelayed(this, 5000)
         }
     }
