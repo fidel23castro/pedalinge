@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedal Pals v0.32 – 2026-12-10 – Optionen mit einklappbarer Schwierigkeit und Statistik (Strecke, Ø- und Höchstgeschwindigkeit) · v0.31: Fußzeile nennt Gemini · v0.30: Grafiken von Gemini: Würfelseiten, Wimpel, Ei-Stufen, mythische Eier, Kopfbild Tag/Nacht, Symbole · v0.28: neues Kampfsystem: Würfelduell · v0.27: Orden heißen jetzt Wimpel · v0.26: Fahrt zuerst im Menü, Infos beim Antippen eines Pals · v0.25: Pals freilassen gegen km · v0.24: neue Bilder für Funkel, Zappi und ihre Entwicklungen · v0.23: automatische Update-Prüfung beim Start · v0.22: eigene Bilder für 7 mythische Pals · v0.21: Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.33 – 2026-12-10 – neue Reiter Statistik (mit Erfolgen) und Optionen, Fahrt-Seite aufgeräumt · v0.32: Optionen mit einklappbarer Schwierigkeit und Statistik (Strecke, Ø- und Höchstgeschwindigkeit) · v0.31: Fußzeile nennt Gemini · v0.30: Grafiken von Gemini: Würfelseiten, Wimpel, Ei-Stufen, mythische Eier, Kopfbild Tag/Nacht, Symbole · v0.28: neues Kampfsystem: Würfelduell · v0.27: Orden heißen jetzt Wimpel · v0.26: Fahrt zuerst im Menü, Infos beim Antippen eines Pals · v0.25: Pals freilassen gegen km · v0.24: neue Bilder für Funkel, Zappi und ihre Entwicklungen · v0.23: automatische Update-Prüfung beim Start · v0.22: eigene Bilder für 7 mythische Pals · v0.21: Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -67,7 +67,7 @@ details.card{display:block}details.card summary{cursor:pointer;min-height:32px;l
 <header class="hd" id="hd">
   <div class="wrap">
     <div>
-      <div class="brand">Pedal Pals · v0.32</div>
+      <div class="brand">Pedal Pals · v0.33</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -138,7 +138,7 @@ input[type=number]{font:inherit;font-size:22px;font-weight:800;width:9ch;min-hei
 .moves button{background:var(--tc);color:#fff;text-align:left;padding:10px 14px;line-height:1.2}
 .moves button small{display:block;font-weight:700;opacity:.9;font-size:13px}
 /* Navigation, Modal, Toast */
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{background:transparent;color:var(--mute);border-radius:0;min-height:64px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button svg{width:26px;height:26px}
 nav button.on{color:var(--ink)}nav button.on svg{color:var(--acc)}
@@ -207,7 +207,7 @@ nav button.on svg{background:var(--RY) center/contain no-repeat;color:#7a3d00}
 nav button:active svg{transform:translateY(2px)}
 .bi{width:26px;height:26px;vertical-align:middle;margin:-6px 6px -4px -4px;object-fit:contain}
 .kmic{width:38px;height:38px;vertical-align:-2px;margin-right:6px}
-nav button .nic{width:52px;height:52px;padding:9px 9px 12px;object-fit:contain;background:var(--RW) center/contain no-repeat;transition:transform .08s}
+nav button .nic{width:48px;height:48px;padding:8px 8px 11px;object-fit:contain;background:var(--RW) center/contain no-repeat;transition:transform .08s}
 nav button.on .nic{background:var(--RY) center/contain no-repeat}
 nav button:active .nic{transform:translateY(2px)}
 .tap{cursor:pointer;transition:transform .1s}.tap:active{transform:scale(.94)}.who.tap:active{transform:translateX(-50%) scale(.94)}
@@ -216,6 +216,7 @@ nav button:active .nic{transform:translateY(2px)}
 .die small{font-size:11px;font-weight:800}.die .fi{width:42px;height:42px;object-fit:contain}.die.q{font-size:22px;color:#8a93a6;background:var(--card)}
 button.die.held{transform:translateY(-6px);box-shadow:0 0 0 3px var(--acc),0 8px 0 rgba(0,0,0,.18)}
 .dice.sm .die{width:40px;height:40px;box-shadow:0 2px 0 rgba(0,0,0,.15)}.dice.sm .die small{font-size:9px}.dice.sm .die .fi{width:31px;height:31px}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ach{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;opacity:.55}.ach.ok{opacity:1;border-color:#ffc93c;background:linear-gradient(#fffbe6,var(--card))}.ach b{font-size:15px}.ach.ok b{color:#b85a00}.ach .mute{font-size:13px}
 .gi{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-right:6px}.ico{width:18px;height:18px;vertical-align:-3px;margin-right:4px;opacity:.7}
 </style>
 <main><div class="wrap" id="app"></div></main>
@@ -225,6 +226,8 @@ button.die.held{transform:translateY(-6px);box-shadow:0 0 0 3px var(--acc),0 8px
   <button data-a="tab" data-v="nest"><img class="nic" data-ic="egg" alt="">Nest</button>
   <button data-a="tab" data-v="mon"><img class="nic" data-ic="monster" alt="">Monster</button>
   <button data-a="tab" data-v="arena"><img class="nic" data-ic="trophy" alt="">Arena</button>
+  <button data-a="tab" data-v="stat"><img class="nic" data-ic="uhr" alt="">Statistik</button>
+  <button data-a="tab" data-v="opt"><img class="nic" data-ic="zahnrad" alt="">Optionen</button>
 </nav>
 <div class="mod" id="mod" hidden><div class="box" id="modb"></div></div>
 <div class="toast" id="toast"></div>
@@ -436,10 +439,30 @@ function rollEggs(km){
 }
 function stats(){if(!S.st){S.st={n:S.rides.length,km:S.total||0,t:0,kmT:0,vmax:0,max:S.rides.reduce((m,r)=>Math.max(m,r.km),0)}}return S.st}
 const kmh=v=>v.toLocaleString('de-DE',{maximumFractionDigits:1})+' km/h';
-function statView(){
+function statTop(){
  const st=stats(),inf=(a,b)=>`<div class="inf"><span>${a}</span><b>${b}</b></div>`;
- return `<div style="margin-top:6px">${inf('Strecke gesamt',fk(S.total)+' km')}${inf('Fahrten',st.n)}${inf('Längste Fahrt',fk(st.max)+' km')}${inf('Fahrzeit',st.t?dur(st.t):'–')}${inf('Durchschnitt',st.t?kmh(st.kmT/(st.t/3600)):'–')}${inf('Höchstgeschwindigkeit',st.vmax?kmh(st.vmax):'–')}</div><p class="note">Zeit und Tempo werden ab Version 0.32 aufgezeichnet.</p><h3 style="margin:14px 0 4px">Bisherige Fahrten</h3>${S.rides.length?S.rides.map(r=>`<div class="ride"><span>${r.d}${r.t?` <span class="mute">· ${dur(r.t)} · Ø ${kmh(r.km/(r.t/3600))}${r.v?` · max ${kmh(r.v)}`:''}</span>`:''}</span><b>${fk(r.km)} km</b></div>`).join(''):`<div class="empty">Noch keine Fahrt.</div>`}`;
+ return `${inf('Strecke gesamt',fk(S.total)+' km')}${inf('Fahrten',st.n)}${inf('Längste Fahrt',fk(st.max)+' km')}${inf('Fahrzeit',st.t?dur(st.t):'–')}${inf('Durchschnitt',st.t?kmh(st.kmT/(st.t/3600)):'–')}<div class="inf" style="border:0"><span>Höchstgeschwindigkeit</span><b>${st.vmax?kmh(st.vmax):'–'}</b></div><p class="note">Zeit und Tempo werden ab Version 0.32 aufgezeichnet.</p>`;
 }
+const rideList=()=>S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.t?` <span class="mute">· ${dur(r.t)} · Ø ${kmh(r.km/(r.t/3600))}${r.v?` · max ${kmh(r.v)}`:''}</span>`:''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt.</div>`;
+const rideH=r=>{const m=/ (\d+):/.exec(r.d);return m?+m[1]:12};
+const evoN=()=>S.mons.filter(m=>!Object.prototype.hasOwnProperty.call(EVO,m.sp)&&Object.values(EVO).some(e=>e[0]===m.sp)).length;
+const ACH=[
+ {n:'Losgefahren',d:'Erste Fahrt aufgezeichnet',ok:()=>stats().n>=1},
+ {n:'Stammgast',d:'10 Fahrten',ok:()=>stats().n>=10},
+ {n:'Dauerradler',d:'50 Fahrten',ok:()=>stats().n>=50},
+ {n:'Hunderter',d:'100 km insgesamt',ok:()=>S.total>=100},
+ {n:'Fünfhunderter',d:'500 km insgesamt',ok:()=>S.total>=500},
+ {n:'Tausender',d:'1000 km insgesamt',ok:()=>S.total>=1000},
+ {n:'Lange Tour',d:'Eine Fahrt ab 25 km',ok:()=>stats().max>=25},
+ {n:'Marathon',d:'Eine Fahrt ab 42 km',ok:()=>stats().max>=42},
+ {n:'Flitzer',d:'Höchstgeschwindigkeit ab 30 km/h',ok:()=>stats().vmax>=30},
+ {n:'Frühaufsteher',d:'Fahrt vor 7 Uhr beendet',ok:()=>S.rides.some(r=>rideH(r)<7)},
+ {n:'Nachteule',d:'Fahrt nach 22 Uhr beendet',ok:()=>S.rides.some(r=>rideH(r)>=22)},
+ {n:'Sammler',d:'10 verschiedene Pals entdeckt',ok:()=>S.seen.length>=10},
+ {n:'Großwerden',d:'Einen Pal weiterentwickelt',ok:()=>evoN()>=1},
+ {n:'Mythos',d:'Einen mythischen Pal entdeckt',ok:()=>S.seen.some(k=>SP[k]&&SP[k].r===4)},
+ {n:'Erster Wimpel',d:'Eine Arena gewonnen',ok:()=>S.badges>=1},
+ {n:'Champion',d:'Alle 5 Wimpel geholt',ok:()=>S.badges>=5}];
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){ui.op=ui.op||{};ui.op[k]=e.target.open}},true);
 function addRide(km,g,pos,sec,vmax){
  km=r1(km);if(!(km>0)||km>500){toast('Bitte 0,1 bis 500 km eingeben');return}
@@ -677,13 +700,19 @@ function gpsUi(){
 function vRide(){
  const live=G?`<div id="gpsl"></div><div class="row" style="justify-content:center"><button data-a="gpsend">Fahrt beenden &amp; gutschreiben</button><button class="ghost" data-a="gpscancel">${ui.cancelArm?'Wirklich verwerfen?':'Verwerfen'}</button></div><p class="note">${NAT?'Läuft auch bei ausgeschaltetem Bildschirm. Den Stand siehst du in der Benachrichtigung.':'Bildschirm bleibt an. Lass die App offen – gesperrter Bildschirm oder App-Wechsel stoppt das GPS (vor allem am iPhone).'}</p>`
  :`<p style="margin:0">Starte die Aufzeichnung vor der Tour. Am Ende werden die km gutgeschrieben.</p><button data-a="gps" style="font-size:20px;min-height:56px">${ic('bike')}Fahrt mit GPS starten</button>${S.live&&!NAT?`<div class="empty" style="padding:12px">Unterbrochene Fahrt gefunden: ${fk(S.live.km)} km<div class="row" style="justify-content:center;margin-top:8px"><button data-a="resume">Gutschreiben</button><button class="ghost" data-a="dropl">Verwerfen</button></div></div>`:''}`;
- return `<section class="sec"><h2>${gi('rad')}Fahrt</h2><p class="lead">Jeder Kilometer landet auf deinem Guthaben. Lange Fahrten bringen Eier.</p><div class="card c">${live}</div></section>
- <section class="sec"><h2>${gi('pin')}Eier finden</h2><div class="card"><div class="inf"><span>Ab ${fk(5*F())} km</span><b>Chance auf ein Ei<br><small class="mute" style="font-weight:700">${fk(CFG().min)} km ≈ ${Math.round(eggChance(+CFG().min)*100)} % · ${fk(CFG().max)} km ≈ ${Math.round(eggChance(+CFG().max)*100)} %</small></b></div><div class="inf"><span>Ab ${fk(8*F())} km</span><b>Seltene Eier möglich</b></div><div class="inf"><span>Ab ${fk(15*F())} km</span><b>Legendäre Eier möglich</b></div><div class="inf"><span>Ab ${fk(20*F())} / ${fk(35*F())} km</span><b>+1 / +2 Eier sicher</b></div><div class="inf" style="border:0"><span>Nest</span><b>Platz für 6 Eier</b></div></div></section>
+ return `<section class="sec"><h2>${gi('rad')}Fahrt</h2><p class="lead">Jeder Kilometer landet auf deinem Guthaben. Lange Fahrten bringen Eier.</p><div class="card c">${live}</div></section>`;
+}
+function vStat(){
+ return `<section class="sec"><h2>${gi('uhr')}Statistik</h2><div class="card">${statTop()}</div></section>
+ <section class="sec"><h2>${gi('pokal')}Erfolge · ${ACH.filter(a=>a.ok()).length}/${ACH.length}</h2><div class="achs">${ACH.map(a=>{const ok=a.ok();return `<div class="ach${ok?' ok':''}"><b>${ok?'★':'☆'} ${a.n}</b><span class="mute">${a.d}</span></div>`}).join('')}</div></section>
  <section class="sec"><h2>${gi('wetter')}Mythische Eier</h2><div class="card">${Object.values(MYTH).map(m=>`<div class="inf"><span style="white-space:normal">${m.n}</span><b>${S.seen.includes(m.sp)?SP[m.sp].n:'???'}</b></div>`).join('')}<p class="note">Nur bei GPS-Fahrten ab ${fk(5*F())} km, Chance je passender Bedingung 25 %. Fürs Wetter wird am Ende der Fahrt der ungefähre Ort (auf ca. 1 km gerundet) an Open-Meteo geschickt.${S.lastWx?` Letztes Wetter: ${S.lastWx.t} °C, Wind ${S.lastWx.ws} km/h.`:''}</p></div></section>
- <section class="sec"><h2>${gi('zahnrad')}Optionen</h2>
+ <section class="sec"><h2>Bisherige Fahrten</h2>${rideList()}</section>`;
+}
+function vOpt(){
+ return `<section class="sec"><h2>${gi('zahnrad')}Optionen</h2>
  <details class="card" data-k="diff"${ui.op&&ui.op.diff?' open':''}><summary><b>Schwierigkeit</b> <span class="mute">· ${fk(CFG().min)}–${fk(CFG().max)} km</span></summary>${cfgForm()}<button data-a="cfgsave">Speichern</button><p class="note">Gilt für neue Eier, Training und Arenen. Eier im Nest behalten ihren Preis.</p></details>
- <details class="card" data-k="stat"${ui.op&&ui.op.stat?' open':''}><summary><b>Statistik</b> <span class="mute">· ${fk(S.total)} km</span></summary>${statView()}</details></section>
- <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.32 · 10.12.2026 · Grafiken: Kenney (CC0), KI-generiert mit Gemini${NAT?' · Android':''}</p></section>`;
+ <details class="card" data-k="eier"${ui.op&&ui.op.eier?' open':''}><summary><b>Eier finden</b> <span class="mute">· so funktioniert's</span></summary><div class="inf"><span>Ab ${fk(5*F())} km</span><b>Chance auf ein Ei<br><small class="mute" style="font-weight:700">${fk(CFG().min)} km ≈ ${Math.round(eggChance(+CFG().min)*100)} % · ${fk(CFG().max)} km ≈ ${Math.round(eggChance(+CFG().max)*100)} %</small></b></div><div class="inf"><span>Ab ${fk(8*F())} km</span><b>Seltene Eier möglich</b></div><div class="inf"><span>Ab ${fk(15*F())} km</span><b>Legendäre Eier möglich</b></div><div class="inf"><span>Ab ${fk(20*F())} / ${fk(35*F())} km</span><b>+1 / +2 Eier sicher</b></div><div class="inf" style="border:0"><span>Nest</span><b>Platz für 6 Eier</b></div></details></section>
+ <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.33 · 10.12.2026 · Grafiken: Kenney (CC0), KI-generiert mit Gemini${NAT?' · Android':''}</p></section>`;
 }
 
 /* Lade-Bildschirm und Einführung für neue Spieler */
@@ -718,10 +747,10 @@ function vIntro(){
 if(!S.intro&&!S.started)ui.ix=0;
 function hdBg(){const h=new Date().getHours(),n=h>=20||h<6,el=$('hd');if(!el||!window.GFX)return;el.classList.toggle('night',n);el.style.backgroundImage=`url(${GFX.hd[n?'nacht':'tag']})`}
 function render(){hdBg();
- $('kmv').innerHTML=`${ic('speed','kmic')}${fk(S.km)}<small>km</small>`;document.querySelectorAll('img[data-ic]').forEach(i=>{if(!i.getAttribute('src')&&window.IC)i.src=IC[i.dataset.ic]});
+ $('kmv').innerHTML=`${ic('speed','kmic')}${fk(S.km)}<small>km</small>`;document.querySelectorAll('img[data-ic]').forEach(i=>{if(!i.getAttribute('src')&&window.IC)i.src=IC[i.dataset.ic]||(window.GFX&&GFX.ui[i.dataset.ic])});
  $('kms').textContent=`Gesamt ${fk(S.total)} km · ${S.badges} Wimpel`;
  $('scene').innerHTML=scene();
- const v={nest:vNest,mon:vMon,arena:vArena,ride:vRide}[ui.tab];
+ const v={nest:vNest,mon:vMon,arena:vArena,ride:vRide,stat:vStat,opt:vOpt}[ui.tab];
  $('app').innerHTML=v();
  const io=$('intro');if(ui.ix>=0){io.innerHTML=vIntro();io.hidden=false}else{io.hidden=true;io.innerHTML=''}
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tab));
@@ -778,7 +807,7 @@ document.addEventListener('click',e=>{
 render();
 {const sp=$('splash');if(sp){setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(300,1400-performance.now()))}}
 /* Update-Prüfung: beim Start und beim Zurückkehren in die App */
-const APP_VER='0.32';
+const APP_VER='0.33';
 const vnum=v=>String(v).split('.').reduce((a,x)=>a*1000+(+x||0),0);
 let lastChk=0;
 async function checkUpdate(){
