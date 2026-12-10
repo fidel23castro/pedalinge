@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Pedal Pals v0.25 – 2026-12-10 – Pals freilassen gegen km · v0.24: neue Bilder für Funkel, Zappi und ihre Entwicklungen · v0.23: automatische Update-Prüfung beim Start · v0.22: eigene Bilder für 7 mythische Pals · v0.21: Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
+<!-- Pedal Pals v0.26 – 2026-12-10 – Fahrt zuerst im Menü, Infos beim Antippen eines Pals · v0.25: Pals freilassen gegen km · v0.24: neue Bilder für Funkel, Zappi und ihre Entwicklungen · v0.23: automatische Update-Prüfung beim Start · v0.22: eigene Bilder für 7 mythische Pals · v0.21: Kopfbereich: durchgehende Landschaft, Ei ohne Schleier · v0.20: km nur noch per GPS (kein Nachtragen, keine Test-km) · v0.19: mythische Eier bei Wetter/Tageszeit, neues Funkoltra · v0.18: Bilder für 8 Entwicklungen · v0.17: Tourlänge + Schwierigkeit einstellbar (Einführung & Einstellungen) · v0.16: schwerere Arenen, klügere Gegner, Layout Eier-Tabelle · v0.15: Entwicklungen ab Lv 12/16 · v0.14: eigene Icons (Tab-Leiste, Knöpfe, km-Anzeige) · v0.13: Sounds entfernt · v0.12: Tab-Leiste mit runden Kenney-Knöpfen · v0.11: Kenney UI Pack (Knöpfe), Game Icons, Interface Sounds (alle CC0) · davor: Lade-Bildschirm, Einführung, Vorschaubild · Name vorher Pedalinge · Web und Android-App · gehostet auf GitHub Pages (fidel23castro.github.io/pedalinge) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -69,7 +69,7 @@ details.card{display:block}details.card summary{cursor:pointer;min-height:32px;l
   <svg class="land" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52Q90 36 200 46T400 18V72H0Z" fill="var(--grass2)"/><path d="M0 62Q120 50 230 58T400 40V72H0Z" fill="var(--grass)"/></svg>
   <div class="wrap">
     <div>
-      <div class="brand">Pedal Pals · v0.25</div>
+      <div class="brand">Pedal Pals · v0.26</div>
       <div class="kmv" id="kmv">0<small>km</small></div>
       <div class="kms" id="kms">Guthaben</div>
     </div>
@@ -212,15 +212,16 @@ nav button:active svg{transform:translateY(2px)}
 nav button .nic{width:52px;height:52px;padding:9px 9px 12px;object-fit:contain;background:var(--RW) center/contain no-repeat;transition:transform .08s}
 nav button.on .nic{background:var(--RY) center/contain no-repeat}
 nav button:active .nic{transform:translateY(2px)}
+.tap{cursor:pointer;transition:transform .1s}.tap:active{transform:scale(.94)}.who.tap:active{transform:translateX(-50%) scale(.94)}
 .ico{width:18px;height:18px;vertical-align:-3px;margin-right:4px;opacity:.7}
 </style>
 <main><div class="wrap" id="app"></div></main>
 
 <nav id="nav">
+  <button data-a="tab" data-v="ride"><img class="nic" data-ic="bike" alt="">Fahrt</button>
   <button data-a="tab" data-v="nest"><img class="nic" data-ic="egg" alt="">Nest</button>
   <button data-a="tab" data-v="mon"><img class="nic" data-ic="monster" alt="">Monster</button>
   <button data-a="tab" data-v="arena"><img class="nic" data-ic="trophy" alt="">Arena</button>
-  <button data-a="tab" data-v="ride"><img class="nic" data-ic="bike" alt="">Fahrt</button>
 </nav>
 <div class="mod" id="mod" hidden><div class="box" id="modb"></div></div>
 <div class="toast" id="toast"></div>
@@ -274,6 +275,54 @@ const PCOST=()=>Math.max(.1,Math.round(.5*F()*10)/10); // km pro Übungskampf
 const arLv=l=>Math.max(2,Math.round(l*D().lv));
 const eggChance=km=>km>=5*F()?Math.min(.9,km/(14*F())):0;
 const relKm=m=>rk(EGGNEED[Math.max(1,SP[m.sp].r||0)]*F()/2);   // Freilassen: halber Ei-Preis zurück
+const DESC={
+ funkel:'Ein flinker Hamster, dessen Haarschopf bei jeder Bewegung Funken sprüht. Er liebt schnelle Abfahrten.',
+ funkoltra:'Sein Flammenschopf lädt sich beim Rennen auf. Um ihn kreisen Funkenringe, wenn er sich freut.',
+ pfuetz:'Ein lebendiger Wassertropfen, der in jeder Pfütze am Wegrand baden will.',
+ prielwal:'Lebt in den Prielen im Watt. Seine Fontäne zeigt, wie gut er gelaunt ist.',
+ moos:'Ein geduldiges Mooskügelchen. Es wächst am besten, wenn man es einfach machen lässt.',
+ moosmammut:'Auf seinem Rücken wächst ein kleiner Baum, in dem Vögel nisten. Sehr gemütlich und sehr zäh.',
+ schlicki:'Wühlt sich bei Ebbe durch den Schlick und findet dabei immer etwas Glänzendes.',
+ schlickoloss:'Seine Scheren knacken jede Muschel. Trotz Matsch ist er erstaunlich ordentlich.',
+ knospi:'Eine schüchterne Blütenknospe, die sich nur bei Sonne ganz öffnet.',
+ bluetana:'Wenn sie tanzt, regnet es Blütenblätter. Bienen folgen ihr überallhin.',
+ boee:'Eine kleine Wolke, die mit dem Rückenwind um die Wette fliegt.',
+ orkanino:'In seiner Wolke grummelt es leise. Bei Sturm wird er erst richtig munter.',
+ kiesel:'Ein runder Kiesel mit Höckern, der sich gern im Sand eingräbt.',
+ findling:'Ein gemütlicher Felsbrocken. Was er einmal beschützt, lässt er nicht mehr los.',
+ zappi:'Ein Fellknäuel voller statischer Ladung. Seine Glühbirne leuchtet, wenn ihm eine Idee kommt.',
+ zappelzorn:'Drei Glühbirnen, doppelte Energie. Nur wenige halten seiner Blitzaura stand.',
+ moewli:'Ein freches Möwenküken, das jedem Radler hinterherfliegt.',
+ moewenkapitaen:'Kommandiert vom Deich aus die Möwen der ganzen Küste. Sein Halstuch flattert immer.',
+ deichbaer:'Ein legendärer Bär, der seit Jahrhunderten über die Deiche wacht.',
+ leuchti:'Ein legendärer Pal mit dem Licht eines Leuchtturms. Er weist Verirrten den Weg.',
+ mondmoos:'Wacht nur nachts auf. Glühwürmchen umschwirren seinen mondförmigen Spross.',
+ morgentau:'Entsteht aus dem ersten Tautropfen des Tages und glitzert im Morgenrot.',
+ nebelchen:'So leicht wie Nebel. Wer nicht genau hinsieht, übersieht es.',
+ regentropf:'Trägt immer ein Blatt als Schirm, obwohl es den Regen liebt.',
+ gewitterbaer:'Nimmt seine eigene Gewitterwolke überallhin mit. Bei Donner grinst er.',
+ frostkiesel:'Nur bei Frost zu finden. Seine Eiskristalle schmelzen nie.',
+ sturmmoewe:'Fliegt mitten in den Sturm hinein, wenn alle anderen Schutz suchen.'};
+const RAR=['Starter','Häufig','Selten','Legendär','Mythisch'];
+function showInfo(sp,mid){
+ const s=SP[sp],m=mid?findM(+mid):null,t=s.t;
+ const good=(STRONG[t]||[]).map(x=>TN[x]),bad=Object.keys(STRONG).filter(k=>STRONG[k].includes(t)).map(x=>TN[x]);
+ const myth=Object.values(MYTH).find(x=>x.sp===sp);
+ let evo='';
+ if(EVO[sp])evo=`Entwickelt sich ab Lv ${EVO[sp][1]} zu ${S.seen.includes(EVO[sp][0])?SP[EVO[sp][0]].n:'???'}.`;
+ else if(s.base)evo=`Entwickelte Form von ${SP[s.base].n}.`;
+ else evo='Entwickelt sich nicht weiter.';
+ const st=m?stat(m.sp,m.lv,m.bo):null;
+ modal(`${mon(sp,150)}<h2>${s.n}</h2><div class="row" style="justify-content:center">${chip(t)}<span class="mute">${RAR[s.r||0]}${m?` · Lv ${m.lv}`:''}</span></div>
+ <p style="margin:0">${DESC[sp]||''}</p>
+ <div style="width:100%;text-align:left">
+ ${st?`<div class="inf"><span>Werte</span><b>KP ${st.hp} · Angriff ${st.atk} · Vert. ${st.def} · Tempo ${st.spd}</b></div>`:''}
+ <div class="inf"><span>Stark gegen</span><b>${good.join(', ')||'–'}</b></div>
+ <div class="inf"><span>Schwach gegen</span><b>${bad.join(', ')||'–'}</b></div>
+ <div class="inf"><span>Entwicklung</span><b>${evo}</b></div>
+ ${myth?`<div class="inf" style="border:0"><span>Fundort</span><b>Mythisches Ei · ${myth.n}</b></div>`:''}
+ </div>`);
+}
 const canEvo=m=>!!(EVO[m.sp]&&m.lv>=EVO[m.sp][1]);
 const EGGNEED=[3,6,10,16,20];
 /* Mythische Pals: schlüpfen nur aus Eiern, die bei besonderem Wetter oder zu besonderen Tageszeiten gefunden werden */
@@ -319,7 +368,7 @@ const fresh=()=>({anim:true,km:0,total:0,rides:[],mons:[],eggs:[],badges:0,team:
 let S=fresh();
 try{const j=localStorage.getItem(KEY);if(j)S=Object.assign(fresh(),JSON.parse(j))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let ui={tab:S.started?'nest':'nest',sel:null,B:null,resetArm:false};
+let ui={tab:S.started?'ride':'nest',sel:null,B:null,resetArm:false};
 
 const r1=x=>Math.round(x*10)/10;
 const fk=x=>r1(x).toLocaleString('de-DE',{maximumFractionDigits:1});
@@ -355,7 +404,7 @@ function egg(e,sz=110,cls='',plain=false){
 function scene(){
  const lead=team()[0],e=S.eggs[0];
  const who=lead?mon(lead.sp,104):e?egg(e,74,'',true):'';
- return `<div class="who">${who}</div>`;
+ return `<div class="who${lead?' tap':''}"${lead?` data-a="info" data-v="${lead.sp}" data-m="${lead.id}"`:''}>${who}</div>`;
 }
 const badge=(a,on,sz=56)=>a.bi!=null&&window.IMG?`<img src=\"${IMG.b[a.bi]}\" width=\"${sz}\" height=\"${sz}\" alt=\"\" style=\"${on?'':'filter:grayscale(1);opacity:.35'}\">`:(c=>`<svg viewBox="0 0 60 60" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="${on?c:'var(--line)'}"/><circle cx="30" cy="30" r="19" fill="none" stroke="#fff" stroke-width="3" opacity="${on?.8:.4}"/><path d="M30 16l4 9 10 1-7.5 7 2 10-8.5-5-8.5 5 2-10L16 26l10-1z" fill="${on?'#fff':'var(--card)'}"/></svg>`)(a.c);
 
@@ -485,14 +534,14 @@ function vNest(){
 function vMon(){
  if(!S.mons.length)return `<section class="sec"><h2>Monster</h2><div class="empty">Noch niemand geschlüpft. Dein erstes Ei wartet im Nest.</div></section>${vDex()}`;
  if(ui.sel){const m=findM(ui.sel);if(m)return vDetail(m);ui.sel=null}
- return `<section class="sec"><h2>Deine Monster</h2><p class="lead">Stern = im Kampf-Team (max. 3). Tippe ein Monster zum Trainieren.</p><div class="grid mlist">${S.mons.map(m=>`<div class="card">${mon(m.sp,72)}<div><h3>${SP[m.sp].n}${canEvo(m)?' <span class="evotag">✨ Entwicklung!</span>':''}</h3><div class="row">${chip(SP[m.sp].t)}<span class="mute">Lv ${m.lv}${m.pts?` · ${m.pts} FP frei`:''}</span></div><div class="bar" style="margin:6px 0"><i style="width:${m.xp/xpNeed(m.lv)*100}%"></i></div><button class="ghost" data-a="sel" data-v="${m.id}">Trainieren</button></div><button class="star ${S.team.includes(m.id)?'on':''}" data-a="team" data-v="${m.id}" aria-label="Ins Team">★</button></div>`).join('')}</div></section>${vDex()}`;
+ return `<section class="sec"><h2>Deine Monster</h2><p class="lead">Stern = im Kampf-Team (max. 3). Tippe ein Monster zum Trainieren.</p><div class="grid mlist">${S.mons.map(m=>`<div class="card"><span class="tap" data-a="info" data-v="${m.sp}" data-m="${m.id}">${mon(m.sp,72)}</span><div><h3>${SP[m.sp].n}${canEvo(m)?' <span class="evotag">✨ Entwicklung!</span>':''}</h3><div class="row">${chip(SP[m.sp].t)}<span class="mute">Lv ${m.lv}${m.pts?` · ${m.pts} FP frei`:''}</span></div><div class="bar" style="margin:6px 0"><i style="width:${m.xp/xpNeed(m.lv)*100}%"></i></div><button class="ghost" data-a="sel" data-v="${m.id}">Trainieren</button></div><button class="star ${S.team.includes(m.id)?'on':''}" data-a="team" data-v="${m.id}" aria-label="Ins Team">★</button></div>`).join('')}</div></section>${vDex()}`;
 }
-function vDex(){return `<section class="sec"><h2>Sammlung · ${S.seen.length}/${Object.keys(SP).length}</h2><div class="dex">${Object.keys(SP).map(k=>{const s=S.seen.includes(k);return `<div>${mon(k,64,!s)}<br>${s?SP[k].n:'???'}</div>`}).join('')}</div></section>`}
+function vDex(){return `<section class="sec"><h2>Sammlung · ${S.seen.length}/${Object.keys(SP).length}</h2><div class="dex">${Object.keys(SP).map(k=>{const s=S.seen.includes(k);return `<div${s?` class="tap" data-a="info" data-v="${k}"`:''}>${mon(k,64,!s)}<br>${s?SP[k].n:'???'}</div>`}).join('')}</div></section>`}
 function vDetail(m){
  const s=SP[m.sp],st=stat(m.sp,m.lv,m.bo),need=xpNeed(m.lv);
  const sr=(lab,v,k)=>`<div class="stat"><span>${lab}</span><div class="bar"><i style="width:${Math.min(100,v/ (k==='hp'?160:60)*100)}%"></i></div><b>${v}</b>${k?`<button data-a="stat" data-v="${k}" ${m.pts<1?'disabled':''} aria-label="${lab} erhöhen">+</button>`:'<span></span>'}</div>`;
  return `<section class="sec"><button class="ghost" data-a="back">← Zurück</button>
- <div class="card" style="margin-top:12px"><div class="row" style="align-items:center">${mon(m.sp,120,false,'')}<div style="flex:1"><h2 style="font-size:34px">${s.n}</h2><div class="row">${chip(s.t)}<b>Lv ${m.lv}</b><span class="mute">${m.pts} Fähigkeitspunkte</span></div><div class="bar" style="margin:8px 0 2px"><i style="width:${m.xp/need*100}%"></i></div><div class="mute">${m.xp} / ${need} EP</div>${EVO[m.sp]?(canEvo(m)?`<button data-a="evolve" data-v="${m.id}" style="margin-top:8px">✨ Entwickeln zu ${S.seen.includes(EVO[m.sp][0])?SP[EVO[m.sp][0]].n:'???'}</button>`:`<div class="note">Entwickelt sich ab Lv ${EVO[m.sp][1]}</div>`):(SP[m.sp].base?`<div class="note">Endform · entwickelt aus ${SP[SP[m.sp].base].n}</div>`:'')}</div></div>
+ <div class="card" style="margin-top:12px"><div class="row" style="align-items:center"><span class="tap" data-a="info" data-v="${m.sp}" data-m="${m.id}">${mon(m.sp,120,false,'')}</span><div style="flex:1"><h2 style="font-size:34px">${s.n}</h2><div class="row">${chip(s.t)}<b>Lv ${m.lv}</b><span class="mute">${m.pts} Fähigkeitspunkte</span></div><div class="bar" style="margin:8px 0 2px"><i style="width:${m.xp/need*100}%"></i></div><div class="mute">${m.xp} / ${need} EP</div>${EVO[m.sp]?(canEvo(m)?`<button data-a="evolve" data-v="${m.id}" style="margin-top:8px">✨ Entwickeln zu ${S.seen.includes(EVO[m.sp][0])?SP[EVO[m.sp][0]].n:'???'}</button>`:`<div class="note">Entwickelt sich ab Lv ${EVO[m.sp][1]}</div>`):(SP[m.sp].base?`<div class="note">Endform · entwickelt aus ${SP[SP[m.sp].base].n}</div>`:'')}</div></div>
  ${sr('KP',st.hp,'hp')}${sr('Angriff',st.atk,'atk')}${sr('Verteidigung',st.def,'def')}${sr('Tempo',st.spd,'')}
  <p class="note">Ein Fähigkeitspunkt gibt +6 KP oder +2 Angriff oder +2 Verteidigung. Pro Level gibt es einen Punkt.</p></div></section>
  <section class="sec"><h2>Training</h2><p class="lead">Kilometer werden zu Erfahrung: 1 km = ${XPK()} EP.</p><div class="row"><button data-a="train" data-v="1" ${S.km<1?'disabled':''}>1 km · +${XPK()} EP</button><button data-a="train" data-v="5" ${S.km<5?'disabled':''}>5 km · +${5*XPK()} EP</button><button class="ghost" data-a="buysp" ${S.km<SPC()?'disabled':''}>${ic('star')}Fähigkeitspunkt kaufen · ${fk(SPC())} km</button></div></section>
@@ -582,7 +631,7 @@ function vRide(){
  <section class="sec"><h2>Mythische Eier</h2><div class="card">${Object.values(MYTH).map(m=>`<div class="inf"><span style="white-space:normal">${m.n}</span><b>${S.seen.includes(m.sp)?SP[m.sp].n:'???'}</b></div>`).join('')}<p class="note">Nur bei GPS-Fahrten ab ${fk(5*F())} km, Chance je passender Bedingung 25 %. Fürs Wetter wird am Ende der Fahrt der ungefähre Ort (auf ca. 1 km gerundet) an Open-Meteo geschickt.${S.lastWx?` Letztes Wetter: ${S.lastWx.t} °C, Wind ${S.lastWx.ws} km/h.`:''}</p></div></section>
  <section class="sec"><h2>Einstellungen</h2><div class="card">${cfgForm()}<button data-a="cfgsave">Speichern</button><p class="note">Gilt für neue Eier, Training und Arenen. Eier im Nest behalten ihren Preis.</p></div></section>
  <section class="sec"><h2>Bisherige Fahrten</h2>${S.rides.length?`<div class="card">${S.rides.map(r=>`<div class="ride"><span>${r.d}${r.g?' <span class="chip" style="--tc:#3f9a4a">GPS</span>':''}</span><b>${fk(r.km)} km</b></div>`).join('')}</div>`:`<div class="empty">Noch keine Fahrt eingetragen.</div>`}</section>
- <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.25 · 10.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
+ <section class="sec"><div class="row"><button class="ghost" data-a="help">${window.ICO?`<img class="ico" src="${IC.help}" alt="">`:''}Anleitung ansehen</button><button class="ghost" data-a="reset">${ui.resetArm?'Wirklich alles löschen? Nochmal tippen':'Spielstand zurücksetzen'}</button></div><p class="note">Pedal Pals v0.26 · 10.12.2026 · Grafiken: Kenney (CC0)${NAT?' · Android':''}</p></section>`;
 }
 
 /* Lade-Bildschirm und Einführung für neue Spieler */
@@ -634,6 +683,7 @@ document.addEventListener('click',e=>{
  if(a!=='reset')ui.resetArm=false;if(a!=='release')ui.relArm=null;if(a!=='gpscancel')ui.cancelArm=false;
  if(a==='tab'){if(ui.B&&v!=='arena'&&(ui.B.busy||!ui.B.over)){toast('Erst den Kampf beenden');return}ui.tab=v;ui.sel=null;if(ui.B&&ui.B.over)ui.B=null;window.scrollTo(0,0)}
  else if(a==='close'){$('mod').hidden=true;return}
+ else if(a==='info'){showInfo(v,b.dataset.m);return}
  else if(a==='inext'){if(INTRO[ui.ix].setup&&!saveCfg())return;if(ui.ix>=INTRO.length-1){ui.ix=-1;S.intro=1;ui.tab='nest'}else ui.ix++}
  else if(a==='diff'){keepCfgInputs();ui.cd=v}
  else if(a==='cfgsave'){if(saveCfg())toast('Gespeichert')}
@@ -671,7 +721,7 @@ document.addEventListener('click',e=>{
 render();
 {const sp=$('splash');if(sp){setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(300,1400-performance.now()))}}
 /* Update-Prüfung: beim Start und beim Zurückkehren in die App */
-const APP_VER='0.25';
+const APP_VER='0.26';
 const vnum=v=>String(v).split('.').reduce((a,x)=>a*1000+(+x||0),0);
 let lastChk=0;
 async function checkUpdate(){
