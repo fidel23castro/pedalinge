@@ -24,10 +24,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
+    @Volatile private var topInsetDp = 0
+
 
     companion object {
         /**
@@ -65,7 +68,9 @@ class MainActivity : ComponentActivity() {
         // Platz für Statusleiste und Navigationsleiste lassen (Android 15: randlos)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val s = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.setPadding(s.left, s.top, s.right, s.bottom)
+            // oben randlos: das Kopfbild läuft unter die Statusleiste, die Seite bekommt den Abstand als CSS-Variable
+            v.setPadding(s.left, 0, s.right, s.bottom)
+            topInsetDp = (s.top / resources.displayMetrics.density).toInt()
             WindowInsetsCompat.CONSUMED
         }
 
@@ -177,6 +182,14 @@ class MainActivity : ComponentActivity() {
     inner class Bridge {
         @JavascriptInterface
         fun isNative(): Boolean = true
+
+        @JavascriptInterface
+        fun topInset(): Int = topInsetDp
+
+        @JavascriptInterface
+        fun lightBar(light: Boolean) {
+            runOnUiThread { WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = light }
+        }
 
         @JavascriptInterface
         fun startRide() { runOnUiThread { requestRide() } }
